@@ -1,0 +1,814 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#193a32">
+<title>三月手账 · 离线日程</title>
+<style>
+:root {
+  color-scheme: light;
+  --ground: #f3f0e7;
+  --paper: #fffdf7;
+  --ink: #222d27;
+  --muted: #625f53;
+  --line: #ddd8cb;
+  --forest: #193a32;
+  --mint: #e1eae0;
+  --rust: #9e442c;
+  --serif: Georgia, "Songti SC", SimSun, serif;
+  --body: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 14px/1.55 var(--body); }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--rust); outline-offset: 3px; }
+button, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+button { touch-action: manipulation; }
+h1, h2, h3, p { margin: 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.icon { width: 17px; height: 17px; display: inline-grid; flex: none; place-items: center; position: relative; font: 20px/1 Arial, sans-serif; }
+.icon.search::before { content: ""; width: 11px; height: 11px; border: 1.6px solid; border-radius: 50%; transform: translate(-2px, -2px); }
+.icon.search::after { content: ""; width: 6px; height: 1.6px; background: currentColor; position: absolute; transform: translate(5px, 4px) rotate(45deg); }
+.icon.file::before { content: ""; width: 11px; height: 14px; border: 1.5px solid; border-radius: 2px; }
+.icon.file::after { content: ""; position: absolute; width: 5px; height: 4px; border-block: 1px solid; }
+.icon.copy::before, .icon.copy::after { content: ""; position: absolute; width: 10px; height: 11px; border: 1.5px solid; border-radius: 2px; }
+.icon.copy::before { transform: translate(2px, -2px); }
+.icon.copy::after { background: var(--paper); transform: translate(-2px, 2px); }
+.wrap { width: min(100% - 72px, 1312px); margin-inline: auto; }
+.topbar { background: var(--paper); border-bottom: 1px solid #d2d3c4; }
+.topbar .wrap { min-height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.brand { display: flex; align-items: center; gap: 11px; white-space: nowrap; }
+.brand-mark { position: relative; width: 30px; height: 30px; border: 1px solid var(--forest); border-radius: 50%; }
+.brand-mark::before, .brand-mark::after { content: ""; position: absolute; inset: 3px 9px; border: 1px solid var(--forest); border-radius: 50%; transform: rotate(44deg); }
+.brand-mark::after { transform: rotate(-44deg); }
+.brand-name { font-size: 17px; font-weight: 750; letter-spacing: .09em; }
+.actions, .form-actions { display: flex; align-items: center; gap: 8px; }
+.button { min-height: 40px; border: 1px solid var(--line); border-radius: 6px; padding: 8px 13px; background: var(--paper); display: inline-flex; align-items: center; justify-content: center; gap: 7px; font-weight: 600; white-space: nowrap; transition: background .16s, border-color .16s; }
+.button:hover { background: #f3f0e7; border-color: #a9aa99; }
+.button.primary { background: var(--forest); border-color: var(--forest); color: #fffdf7; }
+.button.primary:hover { background: #2b5347; }
+.button.flat { background: transparent; border-color: transparent; }
+.button.flat:hover { background: #eeeade; }
+.button.danger { color: #983820; }
+.masthead { overflow: hidden; background: var(--forest); color: #faf4df; border-bottom: 3px solid #b96b46; }
+.masthead .wrap { min-height: 217px; position: relative; display: flex; align-items: center; justify-content: space-between; gap: 32px; }
+.masthead-copy { padding-block: 25px 28px; position: relative; z-index: 1; }
+.masthead-kicker { display: flex; align-items: center; gap: 10px; color: #d0dcc9; font-size: 12px; letter-spacing: .17em; }
+.masthead-kicker::before { content: ""; display: inline-block; width: 22px; height: 1px; background: #c78760; }
+.masthead h1 { font: 400 clamp(58px, 7.4vw, 109px)/.99 var(--serif); letter-spacing: -.07em; margin: 4px 0 13px -4px; }
+.masthead-bottom { display: flex; align-items: center; gap: 12px; }
+.masthead-date { font-size: 15px; letter-spacing: .11em; }
+.masthead-count { padding-left: 12px; border-left: 1px solid #789582; color: #cfdbca; font-size: 12px; }
+.orbit { width: 44%; position: absolute; right: 3%; top: 50%; height: 350px; transform: translateY(-50%); color: #8ca08c; pointer-events: none; }
+.orbit::before, .orbit::after { content: ""; position: absolute; width: 86%; height: 66%; inset: 17% 7%; border: 1px solid #668474; border-radius: 50%; transform: rotate(-20deg); }
+.orbit::after { transform: rotate(20deg); }
+.orbit-number { position: absolute; inset: 0; display: grid; place-items: center; color: #f6ebce; font: italic 104px/1 var(--serif); letter-spacing: -.095em; }
+.orbit-line { position: absolute; width: 100%; top: 50%; border-top: 1px solid #5d7a6c; }
+.orbit-line::before, .orbit-line::after { content: ""; position: absolute; width: 7px; height: 7px; border-radius: 50%; background: #db9e71; top: -4px; left: 7%; }
+.orbit-line::after { left: auto; right: 7%; background: #c7d6bf; }
+.orbit-tick { position: absolute; top: 47%; left: 50%; height: 6%; border-left: 1px solid #9aaa99; }
+.calendar-tools { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.months { display: flex; align-items: stretch; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 7px; background: #ece8dc; }
+.month-tab { min-height: 36px; border: 1px solid transparent; background: transparent; border-radius: 4px; padding: 5px 14px; color: var(--muted); white-space: nowrap; font-weight: 600; }
+.month-tab:hover { background: #e3dfd1; }
+.month-tab[aria-pressed="true"] { border-color: #ddd8ca; background: var(--paper); color: var(--forest); box-shadow: 0 1px 2px #3c392312; }
+.legend { display: flex; align-items: center; column-gap: 15px; row-gap: 6px; flex-wrap: wrap; color: var(--muted); font-size: 12px; }
+.legend span { display: inline-flex; gap: 5px; align-items: center; white-space: nowrap; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); display: inline-block; flex: none; }
+[data-category="work"] { --accent: #32665b; --tint: #e3ede7; }
+[data-category="life"] { --accent: #97482e; --tint: #f6e8df; }
+[data-category="travel"] { --accent: #3e5987; --tint: #e7ebf5; }
+[data-category="other"] { --accent: #66597d; --tint: #eeebf4; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(265px, 304px); align-items: start; gap: 20px; }
+.calendar-shell, .agenda { border: 1px solid var(--line); border-radius: 9px; overflow: hidden; background: var(--paper); box-shadow: 0 2px 4px #433b2010; }
+.weekdays, .calendar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.weekdays { background: #edeadf; border-bottom: 1px solid var(--line); }
+.weekdays span { color: #52574b; text-align: center; padding-block: 9px; font-size: 12px; letter-spacing: .12em; }
+.weekdays span:nth-child(n+6) { color: var(--rust); }
+.day-cell { position: relative; min-width: 0; min-height: 97px; padding: 8px 7px; border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); }
+.day-cell:nth-child(7n) { border-right: 0; }
+.day-cell:nth-last-child(-n+7) { border-bottom: 0; }
+.day-cell.weekend { background: #fcf8ed; }
+.day-cell.outside { background: repeating-linear-gradient(-48deg, #f3f0e6, #f3f0e6 5px, #f5f2e9 5px, #f5f2e9 10px); }
+.day-cell.selected { background: #edf1e8; box-shadow: inset 0 0 0 1.5px #688573; }
+.day-cell:not(.outside):not(.selected):hover { background: #f3f3e9; }
+.day-target { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; background: none; border: 0; z-index: 1; }
+.day-target:focus-visible { outline-offset: -3px; }
+.day-label { display: flex; align-items: center; justify-content: space-between; }
+.day-number { display: inline-grid; place-items: center; min-width: 25px; height: 25px; font: 400 21px/1 var(--serif); font-variant-numeric: lining-nums tabular-nums; }
+.outside .day-number { color: #777366; }
+.weekend:not(.outside) .day-number { color: var(--rust); }
+.selected .day-number { background: var(--forest); border-radius: 50%; color: #fffdf7 !important; }
+.today-mark { font-size: 10px; color: var(--rust); font-weight: 700; white-space: nowrap; }
+.day-preview { display: grid; gap: 3px; margin-top: 4px; min-width: 0; }
+.event-strip { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-radius: 3px; border-left: 2px solid var(--accent); background: var(--tint); color: var(--accent); padding: 1px 4px; font-size: 11px; line-height: 16px; }
+.extra { color: var(--muted); font-size: 10px; line-height: 12px; padding-left: 3px; }
+.agenda { scroll-margin-top: 12px; }
+.agenda-head { background: #e9ede0; padding: 20px 18px 17px; border-bottom: 1px solid #d6ddcc; }
+.agenda-overline { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; color: #4c6253; font-size: 11px; font-weight: 650; letter-spacing: .14em; }
+.agenda-overline span:last-child { letter-spacing: 0; }
+.agenda-tools { display: flex; align-items: center; gap: 8px; }
+.back-to-calendar { display: none; }
+.agenda-date { display: flex; align-items: baseline; gap: 7px; margin-top: 6px; font-size: 16px; font-weight: 650; letter-spacing: .04em; }
+.agenda-date strong { font: 400 48px/.99 var(--serif); letter-spacing: -.075em; color: var(--forest); }
+.agenda-date small { margin-left: auto; align-self: end; color: #4c6253; font-size: 12px; font-weight: 550; }
+.agenda-body { padding: 15px; }
+.add-button { width: 100%; }
+.empty { padding: 34px 6px 29px; color: var(--muted); text-align: center; font-size: 13px; }
+.empty-mark { margin: 0 auto 12px; width: 32px; height: 28px; border: 1px solid #a5aa95; border-radius: 3px; display: grid; align-content: center; gap: 4px; justify-items: start; padding-left: 6px; }
+.empty-mark::before, .empty-mark::after { content: ""; height: 1px; width: 17px; background: #a5aa95; }
+.empty-mark::after { width: 11px; }
+.event-list { display: grid; gap: 7px; margin-top: 12px; }
+.event-card { width: 100%; text-align: left; display: grid; gap: 4px; min-width: 0; border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 6px; background: #fffefa; padding: 9px 10px; }
+.event-card:hover { background: var(--tint); border-color: var(--accent); }
+.event-meta { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; align-items: center; color: var(--accent); font-size: 11px; font-weight: 650; }
+.event-title, .event-note, .detail-title, .detail-note { overflow-wrap: anywhere; }
+.event-title { font-size: 14px; font-weight: 700; }
+.event-note, .detail-note { color: var(--muted); white-space: pre-wrap; }
+.event-note { font-size: 12px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.foot { padding: 16px 0 28px; color: var(--muted); font-size: 12px; display: flex; justify-content: space-between; gap: 12px; }
+.status { display: flex; align-items: baseline; gap: 7px; }
+.status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #597659; flex: none; }
+.status.warning::before { background: #a9472e; }
+dialog { padding: 0; color: var(--ink); background: var(--paper); border: 1px solid #c8c1af; border-radius: 12px; width: min(500px, calc(100% - 24px)); max-height: min(calc(100dvh - 24px), 740px); box-shadow: 0 24px 100px #17231d55; }
+dialog::backdrop { background: #182a24a8; }
+.dialog-head { display: flex; justify-content: space-between; gap: 10px; align-items: center; background: #e9ede0; border-bottom: 1px solid #d6ddcc; padding: 12px 18px; }
+.dialog-head h2 { font-size: 18px; }
+.close { width: 38px; min-height: 38px; padding: 0; font-size: 22px; font-weight: 400; }
+.dialog-body { padding: 18px; }
+.fields { display: grid; gap: 14px; }
+.field { display: grid; gap: 5px; min-width: 0; }
+.field > span { font-size: 13px; font-weight: 650; }
+.field input, .field select, .field textarea { width: 100%; min-width: 0; min-height: 42px; padding: 8px 10px; border: 1px solid #bbb6a8; border-radius: 6px; background: #fffefa; }
+.field textarea { min-height: 86px; resize: vertical; }
+.field small, .dialog-hint { color: var(--muted); font-size: 12px; }
+.fields-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.form-actions { margin-top: 18px; justify-content: flex-end; }
+.delete-action { margin-right: auto; }
+.print-options { display: grid; gap: 9px; margin-bottom: 14px; }
+.print-choice { display: flex; gap: 10px; align-items: center; padding: 9px 12px; min-height: 43px; border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
+.print-choice input { accent-color: var(--forest); }
+.search-results { display: grid; gap: 7px; max-height: 46dvh; overflow: auto; margin-top: 13px; }
+.search-results p { padding: 4px 0; color: var(--muted); }
+.toast { position: fixed; bottom: max(20px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); max-width: calc(100% - 24px); padding: 9px 16px; background: #203c33; color: #fff; border-radius: 6px; box-shadow: 0 3px 20px #19282040; z-index: 2; text-align: center; }
+.print-sheet { display: none; }
+.offline-preview { margin-block: 24px; max-width: 740px; padding: clamp(16px, 4vw, 32px); border: 1px solid var(--line); border-radius: 9px; background: var(--paper); }
+.offline-preview h1 { color: var(--forest); font-size: 25px; }
+.offline-preview > p { color: var(--muted); margin-top: 8px; }
+.offline-preview .detail-group-title { margin: 16px 0 5px; color: var(--forest); font-size: 14px; }
+.offline-preview .detail-event { margin-bottom: 5px; padding: 8px 10px; border-left: 3px solid var(--accent); background: var(--tint); }
+.offline-preview .detail-meta { color: var(--accent); font-size: 12px; }
+.offline-preview .detail-title { font-weight: 650; }
+@media (max-width: 1050px) {
+  .wrap { width: calc(100% - 40px); }
+  .layout { gap: 14px; grid-template-columns: minmax(0, 1fr) minmax(240px, 265px); }
+  .day-cell { padding-inline: 4px; }
+}
+@media (max-width: 850px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .agenda { width: 100%; }
+  .agenda-head { padding: 12px 14px; }
+  .agenda-date strong { font-size: 38px; }
+  .agenda-date small { margin-left: 6px; }
+  .back-to-calendar { display: inline-flex; min-height: 33px; padding: 4px 8px; border-color: #bfc9b8; background: transparent; font-size: 11px; }
+}
+@media (max-width: 580px) {
+  .wrap { width: calc(100% - 24px); }
+  .topbar .wrap { min-height: 58px; gap: 7px; }
+  .brand { gap: 6px; }
+  .brand-mark { width: 25px; height: 25px; }
+  .brand-mark::before, .brand-mark::after { inset: 2px 7px; }
+  .brand-name { font-size: 14px; letter-spacing: .015em; }
+  .actions { gap: 4px; }
+  .actions .button { min-height: 42px; padding: 6px 8px; font-size: 12px; }
+  .actions .icon-label { display: none; }
+  .actions .button:first-child { width: 42px; }
+  .actions .button:not(:first-child) .icon { display: none; }
+  .masthead .wrap { min-height: 151px; }
+  .masthead-copy { padding-block: 19px; }
+  .masthead h1 { font-size: clamp(43px, 11vw, 64px); margin: 5px 0 9px -2px; }
+  .masthead-date { font-size: 13px; }
+  .masthead-kicker, .masthead-count { font-size: 11px; }
+  .orbit { right: -16%; width: 68%; height: 230px; opacity: .55; }
+  .orbit-number { color: #8ca491; font-size: 64px; }
+  .calendar-tools { flex-direction: column; align-items: stretch; gap: 9px; padding-block: 12px 10px; }
+  .months { gap: 2px; }
+  .month-tab { flex: 1 1 0; min-width: 0; min-height: 39px; padding: 4px 3px; font-size: 12px; }
+  .legend { gap: 6px 12px; padding-left: 2px; font-size: 11px; }
+  .weekdays span { padding-block: 6px; }
+  .day-cell { min-height: 50px; padding: 3px 2px; }
+  .day-label { position: relative; justify-content: center; }
+  .day-number { font-size: 19px; }
+  .today-mark { position: absolute; top: -3px; right: 0; font-size: 8px; }
+  .day-preview { display: flex; align-items: center; justify-content: center; gap: 3px; margin-top: 4px; }
+  .event-strip { width: 6px; height: 6px; border: 0; padding: 0; font-size: 0; background: var(--accent); border-radius: 50%; }
+  .extra { font-size: 9px; padding: 0; }
+  .foot { padding-bottom: 18px; flex-wrap: wrap; gap: 3px 12px; }
+  .field input, .field select, .field textarea { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; }
+}
+@page { size: A4 landscape; margin: 11mm; }
+@media print {
+  body { background: white; font-size: 10pt; }
+  .app, dialog, .toast, .offline-preview { display: none !important; }
+  .print-sheet { display: block; }
+  .print-sheet * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .print-month, .print-details { break-after: page; }
+  .print-sheet > :last-child { break-after: auto; }
+  .print-header { display: flex; align-items: end; justify-content: space-between; gap: 10mm; padding-bottom: 3mm; margin-bottom: 4mm; border-bottom: 1pt solid #678675; color: var(--forest); }
+  .print-header h2 { font: 400 27pt/.98 var(--serif); letter-spacing: -.04em; margin-bottom: 1mm; }
+  .print-header p { font-size: 9pt; }
+  .print-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; background: #c6cabb; border-inline: 2px solid #c6cabb; border-bottom: 2px solid #c6cabb; }
+  .print-week:first-of-type { border-top: 2px solid #c6cabb; }
+  .print-weekday { text-align: center; padding: 1mm; background: #e9ede0; }
+  .print-cell { height: calc(150mm / var(--weeks)); overflow: hidden; min-width: 0; padding: 1.6mm 2mm; background: white; }
+  .print-cell:nth-child(n+6) { background: #faf7ed; }
+  .print-cell.outside { background: #f2f1ec; color: #747469; }
+  .print-cell > b { display: block; font: 14pt/1.1 var(--serif); }
+  .print-cell .event-strip { margin-top: .6mm; font-size: 9pt; line-height: 13pt; width: auto; height: auto; border-left: 2px solid var(--accent); border-radius: 2px; padding: 0 1mm; background: var(--tint); }
+  .print-cell .extra { margin-top: .4mm; font-size: 8pt; line-height: 10pt; }
+  .detail-group-title { font-size: 11pt; margin: 2.5mm 0 1mm; color: var(--forest); break-after: avoid; }
+  .detail-event { padding: 1.2mm 0 1.2mm 2mm; border-left: 2pt solid var(--accent); border-bottom: .4pt solid #deded4; margin-bottom: 1mm; break-inside: avoid; }
+  .detail-meta { color: var(--accent); font-size: 8pt; }
+  .detail-title { font-weight: 650; }
+  .detail-note { font-size: 9pt; }
+}
+</style>
+</head>
+<body>
+<div class="app" id="app" hidden>
+  <header class="topbar">
+    <div class="wrap">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span class="brand-name">三月手账</span></div>
+      <div class="actions" aria-label="日程工具">
+        <button class="button flat" id="search-open" type="button" aria-label="搜索日程" title="搜索日程（Ctrl / ⌘ + K）"><span class="icon search" aria-hidden="true"></span><span class="icon-label">搜索</span></button>
+        <button class="button" id="print-open" type="button"><span class="icon file" aria-hidden="true"></span>导出 PDF</button>
+        <button class="button" id="share" type="button"><span class="icon copy" aria-hidden="true"></span>分享副本</button>
+      </div>
+    </div>
+  </header>
+  <section class="masthead" aria-labelledby="month-name">
+    <div class="wrap">
+      <div class="masthead-copy">
+        <p class="masthead-kicker">2026.12 — 2027.02</p>
+        <h1 id="month-name" lang="en"></h1>
+        <div class="masthead-bottom"><p class="masthead-date" id="month-date"></p><p class="masthead-count" id="month-count"></p></div>
+      </div>
+      <div class="orbit" aria-hidden="true"><div class="orbit-line"></div><div class="orbit-tick"></div><span class="orbit-number" id="orbit-number"></span></div>
+    </div>
+  </section>
+  <main class="wrap">
+    <div class="calendar-tools">
+      <nav class="months" aria-label="选择月份" id="months"></nav>
+      <div class="legend" aria-label="日程分类" id="legend"></div>
+    </div>
+    <div class="layout">
+      <section class="calendar-shell" aria-label="月历">
+        <div class="weekdays" id="weekdays" aria-hidden="true"></div>
+        <div class="calendar" id="calendar"></div>
+      </section>
+      <section class="agenda" id="agenda" aria-labelledby="day-heading">
+        <div class="agenda-head">
+          <div class="agenda-overline"><span>当日安排</span><div class="agenda-tools"><span id="day-count" aria-live="polite"></span><button class="button back-to-calendar" id="back-to-calendar" type="button">返回月历</button></div></div>
+          <h2 class="agenda-date" id="day-heading"><strong id="day-number"></strong><span id="day-month"></span><small id="day-week"></small></h2>
+        </div>
+        <div class="agenda-body">
+          <button class="button primary add-button" type="button" id="add"><span class="icon" aria-hidden="true">+</span>添加日程</button>
+          <div id="day-events"></div>
+        </div>
+      </section>
+    </div>
+    <footer class="foot"><span class="status" id="storage-status" role="status">仅保存在此浏览器</span><span>分享副本会把当前日程写入 HTML 文件</span></footer>
+  </main>
+</div>
+<section class="offline-preview wrap" id="offline-preview">
+  <h1>三月手账</h1>
+  <p>2026年12月—2027年2月</p>
+  <p>这是文件预览。要编辑日历，请保存此 HTML，并用支持运行本地网页脚本的浏览器或 HTML 查看器打开。</p>
+  <div id="offline-events"></div>
+</section>
+
+<dialog id="editor" aria-labelledby="editor-heading">
+  <header class="dialog-head"><h2 id="editor-heading">添加日程</h2><button class="button flat close" type="button" data-close aria-label="关闭">×</button></header>
+  <form class="dialog-body" id="event-form">
+    <div class="fields">
+      <label class="field"><span>日程名称</span><input id="event-title" required maxlength="80" placeholder="例如：项目评审" autocomplete="off" autofocus></label>
+      <div class="fields-row">
+        <label class="field"><span>日期</span><input type="date" id="event-date" required min="2026-12-01" max="2027-02-28"></label>
+        <label class="field"><span>分类</span><select id="event-category"></select></label>
+      </div>
+      <div class="fields-row">
+        <label class="field"><span>开始时间</span><input type="time" id="event-start"><small>留空记为全天</small></label>
+        <label class="field"><span>结束时间</span><input type="time" id="event-end"><small>可留空</small></label>
+      </div>
+      <label class="field"><span>备注</span><textarea id="event-note" maxlength="1000" placeholder="地点、出发前要带的东西…"></textarea></label>
+    </div>
+    <div class="form-actions">
+      <button class="button flat danger delete-action" type="button" id="delete" hidden>删除日程</button>
+      <button class="button" type="button" data-close>取消</button>
+      <button class="button primary" type="submit">保存日程</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="print-dialog" aria-labelledby="print-heading">
+  <header class="dialog-head"><h2 id="print-heading">导出 PDF</h2><button class="button flat close" type="button" data-close aria-label="关闭">×</button></header>
+  <form class="dialog-body" id="print-form">
+    <div class="print-options">
+      <label class="print-choice"><input type="radio" name="scope" value="all" checked>全部三个月</label>
+      <label class="print-choice"><input type="radio" name="scope" value="current"><span id="print-current"></span></label>
+    </div>
+    <p class="dialog-hint">月历按 A4 横向排版，末尾附上完整日程和备注。在打印窗口选择「另存为 PDF」。</p>
+    <div class="form-actions"><button class="button primary" type="submit">打开打印窗口</button></div>
+  </form>
+</dialog>
+
+<dialog id="search-dialog" aria-labelledby="search-heading">
+  <header class="dialog-head"><h2 id="search-heading">搜索日程</h2><button class="button flat close" type="button" data-close aria-label="关闭">×</button></header>
+  <div class="dialog-body">
+    <label class="field"><span class="sr-only">日程关键词</span><input type="search" id="search-input" placeholder="搜索三个月的日程、分类或备注" autocomplete="off" autofocus></label>
+    <div class="search-results" id="search-results" aria-label="搜索结果"></div>
+    <div class="sr-only" id="search-count" role="status"></div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden></div>
+<div class="print-sheet" id="print-sheet"></div>
+<script type="application/json" id="snapshot">{"id":"original","events":[]}</script>
+<script>
+"use strict";
+const months = [
+  { year: 2026, number: 12, name: "December" },
+  { year: 2027, number: 1, name: "January" },
+  { year: 2027, number: 2, name: "February" }
+];
+const categories = { work: "工作", life: "生活", travel: "出行", other: "其他" };
+const weekdays = ["一", "二", "三", "四", "五", "六", "日"];
+const el = (id) => document.getElementById(id);
+const pad = (value) => String(value).padStart(2, "0");
+const dateKey = (date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+const monthKey = ({ year, number }) => `${year}-${pad(number)}`;
+const monthLabel = ({ year, number }) => `${year}年${number}月`;
+const readDate = (key) => new Date(`${key}T12:00:00`);
+const monthIndex = (key) => months.findIndex((month) => monthKey(month) === key.slice(0, 7));
+const validDate = (key) => typeof key === "string" && /^\d{4}-\d{2}-\d{2}$/.test(key) && monthIndex(key) !== -1 && dateKey(readDate(key)) === key;
+const weekday = (date) => weekdays[(date.getDay() + 6) % 7];
+
+function make(tag, className, value) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (value !== undefined) node.textContent = value;
+  return node;
+}
+
+function timeLabel(event) {
+  if (!event.start) return "全天";
+  return event.end ? `${event.start}–${event.end}` : event.start;
+}
+
+function newId() {
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+const snapshot = JSON.parse(el("snapshot").textContent);
+const storageKey = `quarter-planner.2026-12.${snapshot.id}`;
+let storageAvailable = true;
+let events = loadEvents();
+let selectedDate = validDate(dateKey(new Date())) ? dateKey(new Date()) : "2026-12-01";
+let editingId = null;
+let toastTimer;
+let printScope = "all";
+const rememberedDates = new Map();
+const compact = matchMedia("(max-width: 850px)");
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
+function loadEvents() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey));
+    return Array.isArray(saved) ? saved : snapshot.events;
+  } catch {
+    storageAvailable = false;
+    return snapshot.events;
+  }
+}
+
+function refreshStorageStatus() {
+  el("storage-status").classList.toggle("warning", !storageAvailable);
+  el("storage-status").textContent = storageAvailable ? "仅保存在此浏览器" : "本地保存不可用，请下载分享副本保留日程";
+}
+
+function saveEvents(nextEvents) {
+  events = nextEvents;
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(events));
+    storageAvailable = true;
+  } catch {
+    storageAvailable = false;
+  }
+  refreshStorageStatus();
+}
+
+function notify(message) {
+  clearTimeout(toastTimer);
+  const toast = el("toast");
+  toast.hidden = false;
+  toast.textContent = message;
+  toastTimer = setTimeout(() => { toast.hidden = true; }, 3400);
+}
+
+function inOrder(a, b) {
+  return a.date.localeCompare(b.date) || a.start.localeCompare(b.start);
+}
+
+function groupEvents(source) {
+  const groups = new Map();
+  for (const event of [...source].sort(inOrder)) {
+    if (!groups.has(event.date)) groups.set(event.date, []);
+    groups.get(event.date).push(event);
+  }
+  return groups;
+}
+
+function monthDays({ year, number }) {
+  const first = new Date(year, number - 1, 1, 12);
+  const offset = (first.getDay() + 6) % 7;
+  const monthLength = new Date(year, number, 0, 12).getDate();
+  const length = Math.ceil((offset + monthLength) / 7) * 7;
+  return Array.from({ length }, (_, index) => new Date(year, number - 1, index - offset + 1, 12));
+}
+
+function eventStrip(event) {
+  const preview = make("span", "event-strip", `${event.start ? `${event.start} ` : ""}${event.title}`);
+  preview.dataset.category = event.category;
+  return preview;
+}
+
+function eventCard(event, showDate = false) {
+  const button = make("button", "event-card");
+  button.type = "button";
+  button.dataset.category = event.category;
+  button.dataset.eventId = event.id;
+  const meta = make("span", "event-meta");
+  const date = readDate(event.date);
+  meta.append(make("span", "", `${showDate ? `${date.getMonth() + 1}月${date.getDate()}日 · ` : ""}${timeLabel(event)}`), make("span", "", categories[event.category]));
+  button.append(meta, make("span", "event-title", event.title));
+  if (event.note) button.append(make("span", "event-note", event.note));
+  return button;
+}
+
+for (const [index, month] of months.entries()) {
+  const button = make("button", "month-tab", monthLabel(month));
+  button.type = "button";
+  button.dataset.month = index;
+  el("months").append(button);
+}
+for (const day of weekdays) el("weekdays").append(make("span", "", `周${day}`));
+for (const [value, label] of Object.entries(categories)) {
+  const item = make("span");
+  item.dataset.category = value;
+  item.append(make("i", "dot"), document.createTextNode(label));
+  el("legend").append(item);
+  el("event-category").add(new Option(label, value));
+}
+
+function render() {
+  const index = monthIndex(selectedDate);
+  const month = months[index];
+  const byDate = groupEvents(events);
+  const today = dateKey(new Date());
+  const monthCount = events.filter((event) => monthIndex(event.date) === index).length;
+  el("month-name").textContent = month.name;
+  el("month-date").textContent = monthLabel(month);
+  el("month-count").textContent = `${monthCount} 项日程`;
+  el("orbit-number").textContent = pad(month.number);
+  for (const tab of el("months").children) tab.setAttribute("aria-pressed", Number(tab.dataset.month) === index);
+
+  const grid = document.createDocumentFragment();
+  for (const date of monthDays(month)) {
+    const key = dateKey(date);
+    const outside = date.getMonth() + 1 !== month.number;
+    const active = key === selectedDate;
+    const dayEvents = byDate.get(key) || [];
+    const cell = make("div", "day-cell");
+    cell.classList.toggle("weekend", [0, 6].includes(date.getDay()));
+    cell.classList.toggle("outside", outside);
+    cell.classList.toggle("selected", active);
+    const label = make("div", "day-label");
+    label.append(make("span", "day-number", date.getDate()));
+    if (!outside && key === today) label.append(make("span", "today-mark", "今天"));
+    cell.append(label);
+    cell.setAttribute("aria-hidden", "true");
+    if (!outside) {
+      cell.removeAttribute("aria-hidden");
+      label.setAttribute("aria-hidden", "true");
+      const target = make("button", "day-target");
+      target.type = "button";
+      target.dataset.date = key;
+      target.tabIndex = active ? 0 : -1;
+      target.setAttribute("aria-label", `${monthLabel(month)}${date.getDate()}日，周${weekday(date)}，${dayEvents.length} 项日程`);
+      target.setAttribute("aria-pressed", active);
+      if (key === today) target.setAttribute("aria-current", "date");
+      const preview = make("div", "day-preview");
+      preview.setAttribute("aria-hidden", "true");
+      preview.append(...dayEvents.slice(0, 2).map(eventStrip));
+      if (dayEvents.length > 2) preview.append(make("span", "extra", `+${dayEvents.length - 2}`));
+      cell.append(preview, target);
+    }
+    grid.append(cell);
+  }
+  el("calendar").replaceChildren(grid);
+
+  const day = readDate(selectedDate);
+  const dayEvents = byDate.get(selectedDate) || [];
+  el("day-number").textContent = day.getDate();
+  el("day-month").textContent = `日 / ${month.number}月`;
+  el("day-week").textContent = `星期${weekday(day)}`;
+  el("day-count").textContent = `${dayEvents.length} 项日程`;
+  if (dayEvents.length) {
+    const list = make("div", "event-list");
+    list.append(...dayEvents.map((event) => eventCard(event)));
+    el("day-events").replaceChildren(list);
+  } else {
+    const empty = make("div", "empty");
+    empty.append(make("div", "empty-mark"), make("p", "", "这一天还没有安排"));
+    el("day-events").replaceChildren(empty);
+  }
+}
+
+function selectDate(date) {
+  selectedDate = date;
+  rememberedDates.set(monthIndex(date), date);
+  render();
+}
+
+function focusDay(date) {
+  el("calendar").querySelector(`[data-date="${date}"]`)?.focus({ preventScroll: true });
+}
+
+function scrollToAgenda() {
+  if (compact.matches) el("agenda").scrollIntoView({ behavior: reducedMotion.matches ? "instant" : "smooth", block: "start" });
+}
+
+el("back-to-calendar").addEventListener("click", () => {
+  focusDay(selectedDate);
+  el("months").scrollIntoView({ behavior: reducedMotion.matches ? "instant" : "smooth", block: "start" });
+});
+
+el("months").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-month]");
+  if (!button) return;
+  const index = Number(button.dataset.month);
+  if (index === monthIndex(selectedDate)) return;
+  selectDate(rememberedDates.get(index) || `${monthKey(months[index])}-01`);
+});
+
+el("calendar").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-date]");
+  if (!button) return;
+  selectDate(button.dataset.date);
+  focusDay(selectedDate);
+  if (event.detail) scrollToAgenda();
+});
+
+el("calendar").addEventListener("keydown", (event) => {
+  const shifts = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
+  const shift = shifts[event.key];
+  if (!shift) return;
+  event.preventDefault();
+  const date = readDate(selectedDate);
+  date.setDate(date.getDate() + shift);
+  const next = dateKey(date);
+  if (!validDate(next)) return;
+  selectDate(next);
+  focusDay(next);
+});
+
+for (const button of document.querySelectorAll("[data-close]")) {
+  button.addEventListener("click", () => button.closest("dialog").close());
+}
+
+function openEditor(event) {
+  editingId = event?.id || null;
+  el("editor-heading").textContent = event ? "编辑日程" : "添加日程";
+  el("event-title").value = event?.title || "";
+  el("event-date").value = event?.date || selectedDate;
+  el("event-category").value = event?.category || "life";
+  el("event-start").value = event?.start || "";
+  el("event-end").value = event?.end || "";
+  el("event-note").value = event?.note || "";
+  el("event-title").setCustomValidity("");
+  el("event-end").setCustomValidity("");
+  el("delete").hidden = !event;
+  el("editor").showModal();
+}
+
+el("add").addEventListener("click", () => openEditor());
+el("day-events").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-event-id]");
+  if (button) openEditor(events.find((item) => item.id === button.dataset.eventId));
+});
+
+for (const id of ["event-title", "event-start", "event-end"]) {
+  el(id).addEventListener("input", () => {
+    el("event-title").setCustomValidity("");
+    el("event-end").setCustomValidity("");
+  });
+}
+
+el("event-form").addEventListener("submit", (submitEvent) => {
+  submitEvent.preventDefault();
+  const title = el("event-title").value.trim();
+  const date = el("event-date").value;
+  const start = el("event-start").value;
+  const end = el("event-end").value;
+  if (!title) {
+    el("event-title").setCustomValidity("请输入日程名称。");
+    el("event-title").reportValidity();
+    return;
+  }
+  if (!validDate(date)) return;
+  if (end && (!start || end <= start)) {
+    el("event-end").setCustomValidity("结束时间需晚于开始时间。");
+    el("event-end").reportValidity();
+    return;
+  }
+  const entry = { id: editingId || newId(), title, date, start, end, category: el("event-category").value, note: el("event-note").value.trim() };
+  const latest = storageAvailable ? loadEvents() : events;
+  const entryIndex = latest.findIndex((item) => item.id === entry.id);
+  const updated = [...latest];
+  updated[entryIndex < 0 ? updated.length : entryIndex] = entry;
+  saveEvents(updated);
+  el("editor").close();
+  selectDate(date);
+  el("day-events").querySelector(`[data-event-id="${entry.id}"]`)?.focus({ preventScroll: true });
+  notify(storageAvailable ? "日程已保存" : "日程已更新，请下载副本保留");
+});
+
+el("delete").addEventListener("click", () => {
+  if (!editingId || !confirm("删除这项日程？")) return;
+  const latest = storageAvailable ? loadEvents() : events;
+  saveEvents(latest.filter((item) => item.id !== editingId));
+  el("editor").close();
+  render();
+  el("add").focus({ preventScroll: true });
+  notify(storageAvailable ? "日程已删除" : "日程已删除，请下载副本保留变更");
+});
+
+function renderSearch() {
+  const query = el("search-input").value.trim().toLowerCase();
+  const result = el("search-results");
+  if (!query) {
+    result.replaceChildren(make("p", "", "输入关键词，在三个月内查找。"));
+    el("search-count").textContent = "";
+    return;
+  }
+  const matches = events.filter((event) => `${event.title} ${event.note} ${categories[event.category]} ${event.date}`.toLowerCase().includes(query)).sort(inOrder);
+  el("search-count").textContent = `找到 ${matches.length} 项日程`;
+  result.replaceChildren(...(matches.length ? matches.map((event) => eventCard(event, true)) : [make("p", "", "没有找到相关日程。")]));
+}
+
+function openSearch() {
+  el("search-input").value = "";
+  renderSearch();
+  el("search-dialog").showModal();
+}
+
+el("search-open").addEventListener("click", openSearch);
+el("search-input").addEventListener("input", renderSearch);
+el("search-results").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-event-id]");
+  const entry = button && events.find((item) => item.id === button.dataset.eventId);
+  if (!entry) return;
+  el("search-dialog").close();
+  selectDate(entry.date);
+  el("day-events").querySelector(`[data-event-id="${entry.id}"]`)?.focus({ preventScroll: true });
+  scrollToAgenda();
+});
+document.addEventListener("keydown", (event) => {
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k" && !document.querySelector("dialog[open]")) {
+    event.preventDefault();
+    openSearch();
+  }
+});
+
+// Clone the document and remove the live UI state before embedding the snapshot.
+el("share").addEventListener("click", () => {
+  const copy = document.documentElement.cloneNode(true);
+  copy.querySelector("#snapshot").textContent = JSON.stringify({ id: newId(), events }).replace(/</g, "\\u003c");
+  for (const selector of ["#calendar", "#months", "#weekdays", "#legend", "#event-category", "#day-events", "#search-results", "#search-count", "#print-sheet", "#toast"]) {
+    copy.querySelector(selector).replaceChildren();
+  }
+  for (const field of copy.querySelectorAll("textarea, input:not([type=radio])")) field.value = "";
+  for (const dialog of copy.querySelectorAll("dialog[open]")) dialog.removeAttribute("open");
+  copy.querySelector("#toast").hidden = true;
+  copy.querySelector("#app").hidden = true;
+  copy.querySelector("#offline-preview").hidden = false;
+  copy.querySelector("#offline-events").replaceChildren(renderDetails(groupEvents(events)));
+  const url = URL.createObjectURL(new Blob(["<!doctype html>\n", copy.outerHTML], { type: "text/html;charset=utf-8" }));
+  const link = make("a");
+  const day = dateKey(new Date());
+  link.href = url;
+  link.download = `三月手账_分享副本_${day}.html`;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  notify("分享副本已生成，可发送下载的 HTML 文件");
+});
+
+function printHeader(title, subtitle, right) {
+  const header = make("header", "print-header");
+  const left = make("div");
+  left.append(make("h2", "", title), make("p", "", subtitle));
+  header.append(left, make("p", "", right));
+  return header;
+}
+
+function renderDetails(byDate) {
+  const details = document.createDocumentFragment();
+  for (const [key, dayEvents] of byDate) {
+    const date = readDate(key);
+    details.append(make("h3", "detail-group-title", `${date.getMonth() + 1}月${date.getDate()}日 · 星期${weekday(date)}`));
+    for (const event of dayEvents) {
+      const item = make("div", "detail-event");
+      item.dataset.category = event.category;
+      item.append(make("p", "detail-meta", `${timeLabel(event)} · ${categories[event.category]}`), make("p", "detail-title", event.title));
+      if (event.note) item.append(make("p", "detail-note", event.note));
+      details.append(item);
+    }
+  }
+  return details;
+}
+
+function renderPrint(scope) {
+  const index = monthIndex(selectedDate);
+  const selectedMonths = scope === "current" ? [months[index]] : months;
+  const range = new Set(selectedMonths.map(monthKey));
+  const byDate = groupEvents(events.filter((event) => range.has(event.date.slice(0, 7))));
+  const pages = document.createDocumentFragment();
+  for (const month of selectedMonths) {
+    const page = make("section", "print-month");
+    page.append(printHeader(month.name, monthLabel(month), "三月手账 · 月历"));
+    const weekHeader = make("div", "print-week");
+    weekHeader.append(...weekdays.map((day) => make("span", "print-weekday", `周${day}`)));
+    page.append(weekHeader);
+    const days = monthDays(month);
+    page.style.setProperty("--weeks", days.length / 7);
+    for (let start = 0; start < days.length; start += 7) {
+      const week = make("div", "print-week");
+      for (const date of days.slice(start, start + 7)) {
+        const outside = date.getMonth() + 1 !== month.number;
+        const cell = make("div", outside ? "print-cell outside" : "print-cell");
+        const entries = outside ? [] : byDate.get(dateKey(date)) || [];
+        cell.append(make("b", "", date.getDate()), ...entries.slice(0, 3).map(eventStrip));
+        if (entries.length > 3) cell.append(make("div", "extra", `另有 ${entries.length - 3} 项`));
+        week.append(cell);
+      }
+      page.append(week);
+    }
+    pages.append(page);
+  }
+  if (byDate.size) {
+    const details = make("section", "print-details");
+    const label = scope === "current" ? monthLabel(months[index]) : "2026年12月—2027年2月";
+    details.append(printHeader("日程明细", label, "三月手账"), renderDetails(byDate));
+    pages.append(details);
+  }
+  el("print-sheet").replaceChildren(pages);
+}
+
+el("print-open").addEventListener("click", () => {
+  el("print-current").textContent = `当前月份 · ${monthLabel(months[monthIndex(selectedDate)])}`;
+  el("print-dialog").showModal();
+});
+el("print-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  printScope = new FormData(el("print-form")).get("scope");
+  el("print-dialog").close();
+  renderPrint(printScope);
+  window.print();
+});
+window.addEventListener("beforeprint", () => renderPrint(printScope));
+window.addEventListener("afterprint", () => { printScope = "all"; });
+window.addEventListener("storage", (event) => {
+  if (event.key !== storageKey) return;
+  events = loadEvents();
+  refreshStorageStatus();
+  render();
+  if (el("search-dialog").open) renderSearch();
+});
+
+refreshStorageStatus();
+selectDate(selectedDate);
+el("offline-preview").hidden = true;
+el("app").hidden = false;
+</script>
+</body>
+</html>
