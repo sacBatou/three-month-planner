@@ -39,7 +39,7 @@ h1, h2, h3, p { margin: 0; }
 .icon.copy::before { transform: translate(2px, -2px); }
 .icon.copy::after { background: var(--paper); transform: translate(-2px, 2px); }
 .wrap { width: min(100% - 72px, 1312px); margin-inline: auto; }
-.topbar { background: var(--paper); border-bottom: 1px solid #d2d3c4; }
+.topbar { position: sticky; top: 0; z-index: 3; background: var(--paper); border-bottom: 1px solid #d2d3c4; }
 .topbar .wrap { min-height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .brand { display: flex; align-items: center; gap: 11px; white-space: nowrap; }
 .brand-mark { position: relative; width: 30px; height: 30px; border: 1px solid var(--forest); border-radius: 50%; }
@@ -57,8 +57,6 @@ h1, h2, h3, p { margin: 0; }
 .masthead { overflow: hidden; background: var(--forest); color: #faf4df; border-bottom: 3px solid #b96b46; }
 .masthead .wrap { min-height: 217px; position: relative; display: flex; align-items: center; justify-content: space-between; gap: 32px; }
 .masthead-copy { padding-block: 25px 28px; position: relative; z-index: 1; }
-.masthead-kicker { display: flex; align-items: center; gap: 10px; color: #d0dcc9; font-size: 12px; letter-spacing: .17em; }
-.masthead-kicker::before { content: ""; display: inline-block; width: 22px; height: 1px; background: #c78760; }
 .masthead h1 { font: 400 clamp(58px, 7.4vw, 109px)/.99 var(--serif); letter-spacing: -.07em; margin: 4px 0 13px -4px; }
 .masthead-bottom { display: flex; align-items: center; gap: 12px; }
 .masthead-date { font-size: 15px; letter-spacing: .11em; }
@@ -66,70 +64,53 @@ h1, h2, h3, p { margin: 0; }
 .orbit { width: 44%; position: absolute; right: 3%; top: 50%; height: 350px; transform: translateY(-50%); color: #8ca08c; pointer-events: none; }
 .orbit::before, .orbit::after { content: ""; position: absolute; width: 86%; height: 66%; inset: 17% 7%; border: 1px solid #668474; border-radius: 50%; transform: rotate(-20deg); }
 .orbit::after { transform: rotate(20deg); }
-.orbit-number { position: absolute; inset: 0; display: grid; place-items: center; color: #f6ebce; font: italic 104px/1 var(--serif); letter-spacing: -.095em; }
 .orbit-line { position: absolute; width: 100%; top: 50%; border-top: 1px solid #5d7a6c; }
 .orbit-line::before, .orbit-line::after { content: ""; position: absolute; width: 7px; height: 7px; border-radius: 50%; background: #db9e71; top: -4px; left: 7%; }
 .orbit-line::after { left: auto; right: 7%; background: #c7d6bf; }
 .orbit-tick { position: absolute; top: 47%; left: 50%; height: 6%; border-left: 1px solid #9aaa99; }
-.calendar-tools { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.months { display: flex; align-items: stretch; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 7px; background: #ece8dc; }
-.month-tab { min-height: 36px; border: 1px solid transparent; background: transparent; border-radius: 4px; padding: 5px 14px; color: var(--muted); white-space: nowrap; font-weight: 600; }
-.month-tab:hover { background: #e3dfd1; }
-.month-tab[aria-pressed="true"] { border-color: #ddd8ca; background: var(--paper); color: var(--forest); box-shadow: 0 1px 2px #3c392312; }
-.legend { display: flex; align-items: center; column-gap: 15px; row-gap: 6px; flex-wrap: wrap; color: var(--muted); font-size: 12px; }
-.legend span { display: inline-flex; gap: 5px; align-items: center; white-space: nowrap; }
-.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); display: inline-block; flex: none; }
-[data-category="work"] { --accent: #32665b; --tint: #e3ede7; }
-[data-category="life"] { --accent: #97482e; --tint: #f6e8df; }
-[data-category="travel"] { --accent: #3e5987; --tint: #e7ebf5; }
-[data-category="other"] { --accent: #66597d; --tint: #eeebf4; }
-.layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(265px, 304px); align-items: start; gap: 20px; }
-.calendar-shell, .agenda { border: 1px solid var(--line); border-radius: 9px; overflow: hidden; background: var(--paper); box-shadow: 0 2px 4px #433b2010; }
-.weekdays, .calendar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
-.weekdays { background: #edeadf; border-bottom: 1px solid var(--line); }
-.weekdays span { color: #52574b; text-align: center; padding-block: 9px; font-size: 12px; letter-spacing: .12em; }
+
+.calendar-guide { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding-block: 18px 6px; }
+.calendar-guide p { color: var(--muted); font-size: 13px; }
+.legend { display: flex; gap: 7px 15px; flex-wrap: wrap; color: var(--muted); font-size: 12px; }
+.legend span { display: inline-flex; gap: 6px; align-items: center; white-space: nowrap; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex: none; }
+[data-period="morning"] { --accent: #32665b; --tint: #e3ede7; }
+[data-period="afternoon"] { --accent: #97482e; --tint: #f6e8df; }
+[data-period="untimed"] { --accent: #66597d; --tint: #eeebf4; }
+.calendar-range { display: grid; gap: 30px; }
+.month { min-width: 0; }
+.month-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 0 9px; border-bottom: 1px solid #a9b2a1; margin-bottom: 10px; }
+.month-head h2 { color: var(--forest); font: 400 clamp(33px, 4vw, 54px)/1.03 var(--serif); letter-spacing: -.055em; }
+.month-head p { color: #515f50; font-size: 13px; font-weight: 650; white-space: nowrap; }
+.calendar-shell { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--paper); box-shadow: 0 2px 4px #433b2010; }
+.weekdays, .week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.weekdays { background: #edeadf; }
+.weekdays span { color: #52574b; text-align: center; padding-block: 8px; font-size: 12px; letter-spacing: .12em; }
 .weekdays span:nth-child(n+6) { color: var(--rust); }
-.day-cell { position: relative; min-width: 0; min-height: 97px; padding: 8px 7px; border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); }
-.day-cell:nth-child(7n) { border-right: 0; }
-.day-cell:nth-last-child(-n+7) { border-bottom: 0; }
-.day-cell.weekend { background: #fcf8ed; }
+.week { border-top: 1px solid var(--line); }
+.day-cell { min-width: 0; min-height: 83px; padding: 5px 7px 7px; border-right: 1px solid var(--line); }
+.day-cell:last-child { border-right: 0; }
+.day-cell:nth-child(n+6) { background: #fcf8ed; }
 .day-cell.outside { background: repeating-linear-gradient(-48deg, #f3f0e6, #f3f0e6 5px, #f5f2e9 5px, #f5f2e9 10px); }
-.day-cell.selected { background: #edf1e8; box-shadow: inset 0 0 0 1.5px #688573; }
-.day-cell:not(.outside):not(.selected):hover { background: #f3f3e9; }
-.day-target { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; background: none; border: 0; z-index: 1; }
-.day-target:focus-visible { outline-offset: -3px; }
-.day-label { display: flex; align-items: center; justify-content: space-between; }
-.day-number { display: inline-grid; place-items: center; min-width: 25px; height: 25px; font: 400 21px/1 var(--serif); font-variant-numeric: lining-nums tabular-nums; }
+.day-head { display: flex; width: 100%; min-height: 34px; align-items: center; gap: 5px; border: 0; border-radius: 4px; background: none; padding: 0 3px; text-align: left; }
+button.day-head:hover, button.day-head:focus-visible { background: #e9eee2; }
+.day-number { display: inline-grid; place-items: center; min-width: 25px; height: 25px; font: 400 23px/1 var(--serif); font-variant-numeric: lining-nums tabular-nums; }
 .outside .day-number { color: #777366; }
-.weekend:not(.outside) .day-number { color: var(--rust); }
-.selected .day-number { background: var(--forest); border-radius: 50%; color: #fffdf7 !important; }
-.today-mark { font-size: 10px; color: var(--rust); font-weight: 700; white-space: nowrap; }
-.day-preview { display: grid; gap: 3px; margin-top: 4px; min-width: 0; }
-.event-strip { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-radius: 3px; border-left: 2px solid var(--accent); background: var(--tint); color: var(--accent); padding: 1px 4px; font-size: 11px; line-height: 16px; }
-.extra { color: var(--muted); font-size: 10px; line-height: 12px; padding-left: 3px; }
-.agenda { scroll-margin-top: 12px; }
-.agenda-head { background: #e9ede0; padding: 20px 18px 17px; border-bottom: 1px solid #d6ddcc; }
-.agenda-overline { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; color: #4c6253; font-size: 11px; font-weight: 650; letter-spacing: .14em; }
-.agenda-overline span:last-child { letter-spacing: 0; }
-.agenda-tools { display: flex; align-items: center; gap: 8px; }
-.back-to-calendar { display: none; }
-.agenda-date { display: flex; align-items: baseline; gap: 7px; margin-top: 6px; font-size: 16px; font-weight: 650; letter-spacing: .04em; }
-.agenda-date strong { font: 400 48px/.99 var(--serif); letter-spacing: -.075em; color: var(--forest); }
-.agenda-date small { margin-left: auto; align-self: end; color: #4c6253; font-size: 12px; font-weight: 550; }
-.agenda-body { padding: 15px; }
-.add-button { width: 100%; }
-.empty { padding: 34px 6px 29px; color: var(--muted); text-align: center; font-size: 13px; }
-.empty-mark { margin: 0 auto 12px; width: 32px; height: 28px; border: 1px solid #a5aa95; border-radius: 3px; display: grid; align-content: center; gap: 4px; justify-items: start; padding-left: 6px; }
-.empty-mark::before, .empty-mark::after { content: ""; height: 1px; width: 17px; background: #a5aa95; }
-.empty-mark::after { width: 11px; }
-.event-list { display: grid; gap: 7px; margin-top: 12px; }
-.event-card { width: 100%; text-align: left; display: grid; gap: 4px; min-width: 0; border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 6px; background: #fffefa; padding: 9px 10px; }
-.event-card:hover { background: var(--tint); border-color: var(--accent); }
-.event-meta { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; align-items: center; color: var(--accent); font-size: 11px; font-weight: 650; }
-.event-title, .event-note, .detail-title, .detail-note { overflow-wrap: anywhere; }
-.event-title { font-size: 14px; font-weight: 700; }
-.event-note, .detail-note { color: var(--muted); white-space: pre-wrap; }
-.event-note { font-size: 12px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.day-cell:nth-child(n+6):not(.outside) .day-number, .today-mark { color: var(--rust); }
+.today-mark { font-size: 10px; white-space: nowrap; }
+.today .day-number { background: var(--forest); border-radius: 50%; color: var(--paper) !important; }
+.day-add { margin-left: auto; color: #527162; font: 18px/1 var(--body); }
+.day-event-group { min-width: 0; margin-top: 3px; }
+.day-event-label { display: none; }
+.day-events { display: grid; gap: 4px; min-width: 0; }
+.event-card { width: 100%; text-align: left; display: grid; gap: 2px; min-width: 0; padding: 5px 6px; border: 1px solid transparent; border-left: 3px solid var(--accent); border-radius: 4px; background: var(--tint); }
+button.event-card:hover { border-color: var(--accent); }
+.event-time { color: var(--accent); font-size: 11px; font-weight: 650; overflow-wrap: anywhere; }
+.event-content { font-size: 13px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+.event-date { color: var(--accent); font-size: 11px; font-weight: 650; }
+.editor-date { color: var(--muted); font-size: 13px; }
+.empty { color: var(--muted); font-size: 13px; }
+
 .foot { padding: 16px 0 28px; color: var(--muted); font-size: 12px; display: flex; justify-content: space-between; gap: 12px; }
 .status { display: flex; align-items: baseline; gap: 7px; }
 .status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #597659; flex: none; }
@@ -149,34 +130,21 @@ dialog::backdrop { background: #182a24a8; }
 .fields-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
 .form-actions { margin-top: 18px; justify-content: flex-end; }
 .delete-action { margin-right: auto; }
-.print-options { display: grid; gap: 9px; margin-bottom: 14px; }
-.print-choice { display: flex; gap: 10px; align-items: center; padding: 9px 12px; min-height: 43px; border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
-.print-choice input { accent-color: var(--forest); }
 .search-results { display: grid; gap: 7px; max-height: 46dvh; overflow: auto; margin-top: 13px; }
 .search-results p { padding: 4px 0; color: var(--muted); }
 .toast { position: fixed; bottom: max(20px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); max-width: calc(100% - 24px); padding: 9px 16px; background: #203c33; color: #fff; border-radius: 6px; box-shadow: 0 3px 20px #19282040; z-index: 2; text-align: center; }
 .print-sheet { display: none; }
+
 .offline-preview { margin-block: 24px; max-width: 740px; padding: clamp(16px, 4vw, 32px); border: 1px solid var(--line); border-radius: 9px; background: var(--paper); }
 .offline-preview h1 { color: var(--forest); font-size: 25px; }
 .offline-preview > p { color: var(--muted); margin-top: 8px; }
-.offline-preview .detail-group-title { margin: 16px 0 5px; color: var(--forest); font-size: 14px; }
-.offline-preview .detail-event { margin-bottom: 5px; padding: 8px 10px; border-left: 3px solid var(--accent); background: var(--tint); }
-.offline-preview .detail-meta { color: var(--accent); font-size: 12px; }
-.offline-preview .detail-title { font-weight: 650; }
-@media (max-width: 1050px) {
+.offline-preview h2 { margin: 16px 0 5px; color: var(--forest); font-size: 14px; }
+.offline-preview .event-card { margin-bottom: 5px; }
+@media screen and (max-width: 1050px) {
   .wrap { width: calc(100% - 40px); }
-  .layout { gap: 14px; grid-template-columns: minmax(0, 1fr) minmax(240px, 265px); }
   .day-cell { padding-inline: 4px; }
 }
-@media (max-width: 850px) {
-  .layout { grid-template-columns: minmax(0, 1fr); }
-  .agenda { width: 100%; }
-  .agenda-head { padding: 12px 14px; }
-  .agenda-date strong { font-size: 38px; }
-  .agenda-date small { margin-left: 6px; }
-  .back-to-calendar { display: inline-flex; min-height: 33px; padding: 4px 8px; border-color: #bfc9b8; background: transparent; font-size: 11px; }
-}
-@media (max-width: 580px) {
+@media screen and (max-width: 660px) {
   .wrap { width: calc(100% - 24px); }
   .topbar .wrap { min-height: 58px; gap: 7px; }
   .brand { gap: 6px; }
@@ -188,25 +156,34 @@ dialog::backdrop { background: #182a24a8; }
   .actions .icon-label { display: none; }
   .actions .button:first-child { width: 42px; }
   .actions .button:not(:first-child) .icon { display: none; }
-  .masthead .wrap { min-height: 151px; }
+  .masthead .wrap { min-height: 139px; }
   .masthead-copy { padding-block: 19px; }
   .masthead h1 { font-size: clamp(43px, 11vw, 64px); margin: 5px 0 9px -2px; }
   .masthead-date { font-size: 13px; }
-  .masthead-kicker, .masthead-count { font-size: 11px; }
-  .orbit { right: -16%; width: 68%; height: 230px; opacity: .55; }
-  .orbit-number { color: #8ca491; font-size: 64px; }
-  .calendar-tools { flex-direction: column; align-items: stretch; gap: 9px; padding-block: 12px 10px; }
-  .months { gap: 2px; }
-  .month-tab { flex: 1 1 0; min-width: 0; min-height: 39px; padding: 4px 3px; font-size: 12px; }
-  .legend { gap: 6px 12px; padding-left: 2px; font-size: 11px; }
-  .weekdays span { padding-block: 6px; }
-  .day-cell { min-height: 50px; padding: 3px 2px; }
-  .day-label { position: relative; justify-content: center; }
-  .day-number { font-size: 19px; }
-  .today-mark { position: absolute; top: -3px; right: 0; font-size: 8px; }
-  .day-preview { display: flex; align-items: center; justify-content: center; gap: 3px; margin-top: 4px; }
-  .event-strip { width: 6px; height: 6px; border: 0; padding: 0; font-size: 0; background: var(--accent); border-radius: 50%; }
-  .extra { font-size: 9px; padding: 0; }
+  .masthead-kicker { font-size: 11px; }
+  .orbit { right: -16%; width: 68%; height: 230px; opacity: .56; }
+  .calendar-guide { padding-block: 11px 2px; gap: 5px 11px; }
+  .calendar-guide p, .legend { font-size: 11px; }
+  .legend { gap: 6px 12px; }
+  .calendar-range { gap: 19px; }
+  .month-head { padding-top: 7px; }
+  .month-head p { font-size: 12px; }
+  .weekdays span { padding-block: 5px; }
+  .week { grid-auto-flow: row; grid-auto-rows: auto; }
+  .day-cell { display: contents; }
+  .day-head { grid-row: 1; grid-column: var(--column); min-height: 47px; min-width: 0; border-right: 1px solid var(--line); border-radius: 0; flex-direction: column; justify-content: center; gap: 0; padding: 1px; text-align: center; }
+  .day-cell:nth-child(n+6) .day-head { background: #fcf8ed; }
+  .day-cell:last-child .day-head { border-right: 0; }
+  .day-cell.outside .day-head { background: #f3f0e6; }
+  .day-number { font-size: 20px; }
+  .day-add { margin-left: 0; font-size: 13px; line-height: 12px; }
+  .today-mark { display: none; }
+  .day-event-group { grid-column: 1 / -1; display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: start; gap: 7px; margin: 0; padding: 7px 9px; border-top: 1px solid var(--line); background: #faf8f0; }
+  .day-event-label { display: block; color: var(--muted); font-size: 11px; font-weight: 650; padding-top: 5px; white-space: nowrap; }
+  .day-events { gap: 5px; }
+  .event-card { padding: 6px 8px; }
+  .event-time { font-size: 12px; }
+  .event-content { font-size: 14px; }
   .foot { padding-bottom: 18px; flex-wrap: wrap; gap: 3px 12px; }
   .field input, .field select, .field textarea { font-size: 16px; }
 }
@@ -219,28 +196,29 @@ dialog::backdrop { background: #182a24a8; }
   .app, dialog, .toast, .offline-preview { display: none !important; }
   .print-sheet { display: block; }
   .print-sheet * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-  .print-month, .print-details { break-after: page; }
-  .print-sheet > :last-child { break-after: auto; }
-  .print-header { display: flex; align-items: end; justify-content: space-between; gap: 10mm; padding-bottom: 3mm; margin-bottom: 4mm; border-bottom: 1pt solid #678675; color: var(--forest); }
-  .print-header h2 { font: 400 27pt/.98 var(--serif); letter-spacing: -.04em; margin-bottom: 1mm; }
-  .print-header p { font-size: 9pt; }
-  .print-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; background: #c6cabb; border-inline: 2px solid #c6cabb; border-bottom: 2px solid #c6cabb; }
-  .print-week:first-of-type { border-top: 2px solid #c6cabb; }
-  .print-weekday { text-align: center; padding: 1mm; background: #e9ede0; }
-  .print-cell { height: calc(150mm / var(--weeks)); overflow: hidden; min-width: 0; padding: 1.6mm 2mm; background: white; }
-  .print-cell:nth-child(n+6) { background: #faf7ed; }
-  .print-cell.outside { background: #f2f1ec; color: #747469; }
-  .print-cell > b { display: block; font: 14pt/1.1 var(--serif); }
-  .print-cell .event-strip { margin-top: .6mm; font-size: 9pt; line-height: 13pt; width: auto; height: auto; border-left: 2px solid var(--accent); border-radius: 2px; padding: 0 1mm; background: var(--tint); }
-  .print-cell .extra { margin-top: .4mm; font-size: 8pt; line-height: 10pt; }
-  .detail-group-title { font-size: 11pt; margin: 2.5mm 0 1mm; color: var(--forest); break-after: avoid; }
-  .detail-event { padding: 1.2mm 0 1.2mm 2mm; border-left: 2pt solid var(--accent); border-bottom: .4pt solid #deded4; margin-bottom: 1mm; break-inside: avoid; }
-  .detail-meta { color: var(--accent); font-size: 8pt; }
-  .detail-title { font-weight: 650; }
-  .detail-note { font-size: 9pt; }
+  .print-sheet > .month { break-after: page; }
+  .print-sheet > .month:last-child { break-after: auto; }
+  .print-sheet .month-head { padding-top: 0; padding-bottom: 3mm; margin-bottom: 4mm; }
+  .print-sheet .month-head h2 { font-size: 27pt; }
+  .print-sheet .month-head p { font-size: 10pt; }
+  .print-sheet .calendar-shell { overflow: visible; border: 0; border-radius: 0; box-shadow: none; }
+  .print-sheet .weekdays, .print-sheet .week { gap: 2px; background: #c6cabb; border: 0; border-inline: 2px solid #c6cabb; border-bottom: 2px solid #c6cabb; }
+  .print-sheet .weekdays { border-top: 2px solid #c6cabb; break-after: avoid; }
+  .print-sheet .weekdays span { background: #edeadf; padding-block: 1mm; font-size: 9pt; }
+  .print-sheet .week { break-inside: avoid; }
+  .print-sheet .day-cell { border: 0; min-height: calc(138mm / var(--weeks)); padding: 1mm 1.4mm 1.5mm; }
+  .print-sheet .day-head { min-height: 5mm; padding: 0; }
+  .print-sheet .day-number { height: auto; min-width: 0; font-size: 14pt; }
+  .print-sheet .day-cell:not(.outside):nth-child(-n+5) { background: white; }
+  .print-sheet .day-cell.outside { background: #f2f1ec; }
+  .print-sheet .event-card { padding: .6mm 1mm; gap: .35mm; border-left-width: 1.5pt; break-inside: avoid; }
+  .print-sheet .event-time { font-size: 8pt; }
+  .print-sheet .event-content { font-size: 9pt; }
 }
+
 </style>
 </head>
+
 <body>
 <div class="app" id="app" hidden>
   <header class="topbar">
@@ -253,40 +231,29 @@ dialog::backdrop { background: #182a24a8; }
       </div>
     </div>
   </header>
-  <section class="masthead" aria-labelledby="month-name">
+  <section class="masthead" aria-labelledby="planner-title">
     <div class="wrap">
       <div class="masthead-copy">
-        <p class="masthead-kicker">2026.12 — 2027.02</p>
-        <h1 id="month-name" lang="en"></h1>
-        <div class="masthead-bottom"><p class="masthead-date" id="month-date"></p><p class="masthead-count" id="month-count"></p></div>
+        <h1 id="planner-title" lang="en">Winter Planner</h1>
+        <div class="masthead-bottom"><p class="masthead-date">2026.12 — 2027.02</p><p class="masthead-count" id="schedule-count"></p></div>
       </div>
-      <div class="orbit" aria-hidden="true"><div class="orbit-line"></div><div class="orbit-tick"></div><span class="orbit-number" id="orbit-number"></span></div>
+      <div class="orbit" aria-hidden="true"><div class="orbit-line"></div><div class="orbit-tick"></div></div>
     </div>
   </section>
   <main class="wrap">
-    <div class="calendar-tools">
-      <nav class="months" aria-label="选择月份" id="months"></nav>
-      <div class="legend" aria-label="日程分类" id="legend"></div>
+    <div class="calendar-guide">
+      <p>点日期添加，点日程修改</p>
+      <div class="legend" aria-label="日程颜色">
+        <span data-period="morning"><i class="dot" aria-hidden="true"></i>上午</span>
+        <span data-period="afternoon"><i class="dot" aria-hidden="true"></i>下午</span>
+        <span data-period="untimed"><i class="dot" aria-hidden="true"></i>未填时间</span>
+      </div>
     </div>
-    <div class="layout">
-      <section class="calendar-shell" aria-label="月历">
-        <div class="weekdays" id="weekdays" aria-hidden="true"></div>
-        <div class="calendar" id="calendar"></div>
-      </section>
-      <section class="agenda" id="agenda" aria-labelledby="day-heading">
-        <div class="agenda-head">
-          <div class="agenda-overline"><span>当日安排</span><div class="agenda-tools"><span id="day-count" aria-live="polite"></span><button class="button back-to-calendar" id="back-to-calendar" type="button">返回月历</button></div></div>
-          <h2 class="agenda-date" id="day-heading"><strong id="day-number"></strong><span id="day-month"></span><small id="day-week"></small></h2>
-        </div>
-        <div class="agenda-body">
-          <button class="button primary add-button" type="button" id="add"><span class="icon" aria-hidden="true">+</span>添加日程</button>
-          <div id="day-events"></div>
-        </div>
-      </section>
-    </div>
+    <div class="calendar-range" id="calendar-range"></div>
     <footer class="foot"><span class="status" id="storage-status" role="status">仅保存在此浏览器</span><span>分享副本会把当前日程写入 HTML 文件</span></footer>
   </main>
 </div>
+
 <section class="offline-preview wrap" id="offline-preview">
   <h1>三月手账</h1>
   <p>2026年12月—2027年2月</p>
@@ -295,19 +262,17 @@ dialog::backdrop { background: #182a24a8; }
 </section>
 
 <dialog id="editor" aria-labelledby="editor-heading">
-  <header class="dialog-head"><h2 id="editor-heading">添加日程</h2><button class="button flat close" type="button" data-close aria-label="关闭">×</button></header>
+  <header class="dialog-head">
+    <div><h2 id="editor-heading">添加日程</h2><p class="editor-date" id="editor-date"></p></div>
+    <button class="button flat close" type="button" data-close aria-label="关闭">×</button>
+  </header>
   <form class="dialog-body" id="event-form">
     <div class="fields">
-      <label class="field"><span>日程名称</span><input id="event-title" required maxlength="80" placeholder="例如：项目评审" autocomplete="off" autofocus></label>
+      <label class="field"><span>日程内容</span><textarea id="event-content" required maxlength="1200" rows="4" placeholder="例如：带孩子去图书馆" autofocus></textarea></label>
       <div class="fields-row">
-        <label class="field"><span>日期</span><input type="date" id="event-date" required min="2026-12-01" max="2027-02-28"></label>
-        <label class="field"><span>分类</span><select id="event-category"></select></label>
-      </div>
-      <div class="fields-row">
-        <label class="field"><span>开始时间</span><input type="time" id="event-start"><small>留空记为全天</small></label>
+        <label class="field"><span>开始时间</span><input type="time" id="event-start"><small>可留空</small></label>
         <label class="field"><span>结束时间</span><input type="time" id="event-end"><small>可留空</small></label>
       </div>
-      <label class="field"><span>备注</span><textarea id="event-note" maxlength="1000" placeholder="地点、出发前要带的东西…"></textarea></label>
     </div>
     <div class="form-actions">
       <button class="button flat danger delete-action" type="button" id="delete" hidden>删除日程</button>
@@ -320,11 +285,15 @@ dialog::backdrop { background: #182a24a8; }
 <dialog id="print-dialog" aria-labelledby="print-heading">
   <header class="dialog-head"><h2 id="print-heading">导出 PDF</h2><button class="button flat close" type="button" data-close aria-label="关闭">×</button></header>
   <form class="dialog-body" id="print-form">
-    <div class="print-options">
-      <label class="print-choice"><input type="radio" name="scope" value="all" checked>全部三个月</label>
-      <label class="print-choice"><input type="radio" name="scope" value="current"><span id="print-current"></span></label>
-    </div>
-    <p class="dialog-hint">月历按 A4 横向排版，末尾附上完整日程和备注。在打印窗口选择「另存为 PDF」。</p>
+    <label class="field"><span>导出范围</span>
+      <select id="print-scope">
+        <option value="all">全部三个月</option>
+        <option value="2026-12">2026年12月</option>
+        <option value="2027-01">2027年1月</option>
+        <option value="2027-02">2027年2月</option>
+      </select>
+      <small>A4 横向月历，日程全文显示在日期格中。在打印窗口选择「另存为 PDF」。</small>
+    </label>
     <div class="form-actions"><button class="button primary" type="submit">打开打印窗口</button></div>
   </form>
 </dialog>
@@ -332,7 +301,7 @@ dialog::backdrop { background: #182a24a8; }
 <dialog id="search-dialog" aria-labelledby="search-heading">
   <header class="dialog-head"><h2 id="search-heading">搜索日程</h2><button class="button flat close" type="button" data-close aria-label="关闭">×</button></header>
   <div class="dialog-body">
-    <label class="field"><span class="sr-only">日程关键词</span><input type="search" id="search-input" placeholder="搜索三个月的日程、分类或备注" autocomplete="off" autofocus></label>
+    <label class="field"><span class="sr-only">日程关键词</span><input type="search" id="search-input" placeholder="搜索三个月的日程" autocomplete="off" autofocus></label>
     <div class="search-results" id="search-results" aria-label="搜索结果"></div>
     <div class="sr-only" id="search-count" role="status"></div>
   </div>
@@ -341,6 +310,7 @@ dialog::backdrop { background: #182a24a8; }
 <div class="toast" id="toast" role="status" hidden></div>
 <div class="print-sheet" id="print-sheet"></div>
 <script type="application/json" id="snapshot">{"id":"original","events":[]}</script>
+
 <script>
 "use strict";
 const months = [
@@ -348,17 +318,17 @@ const months = [
   { year: 2027, number: 1, name: "January" },
   { year: 2027, number: 2, name: "February" }
 ];
-const categories = { work: "工作", life: "生活", travel: "出行", other: "其他" };
 const weekdays = ["一", "二", "三", "四", "五", "六", "日"];
+const periodLabels = { morning: "上午", afternoon: "下午", untimed: "未填时间" };
 const el = (id) => document.getElementById(id);
 const pad = (value) => String(value).padStart(2, "0");
-const dateKey = (date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-const monthKey = ({ year, number }) => `${year}-${pad(number)}`;
-const monthLabel = ({ year, number }) => `${year}年${number}月`;
-const readDate = (key) => new Date(`${key}T12:00:00`);
-const monthIndex = (key) => months.findIndex((month) => monthKey(month) === key.slice(0, 7));
-const validDate = (key) => typeof key === "string" && /^\d{4}-\d{2}-\d{2}$/.test(key) && monthIndex(key) !== -1 && dateKey(readDate(key)) === key;
+const dateKey = (date) => [date.getFullYear(), pad(date.getMonth() + 1), pad(date.getDate())].join("-");
+const monthKey = ({ year, number }) => year + "-" + pad(number);
+const monthLabel = ({ year, number }) => year + "年" + number + "月";
+const readDate = (key) => new Date(key + "T12:00:00");
 const weekday = (date) => weekdays[(date.getDay() + 6) % 7];
+const validDate = (key) => typeof key === "string" && /^\d{4}-\d{2}-\d{2}$/.test(key)
+  && months.some((month) => key.startsWith(monthKey(month) + "-")) && dateKey(readDate(key)) === key;
 
 function make(tag, className, value) {
   const node = document.createElement(tag);
@@ -367,9 +337,18 @@ function make(tag, className, value) {
   return node;
 }
 
-function timeLabel(event) {
-  if (!event.start) return "全天";
-  return event.end ? `${event.start}–${event.end}` : event.start;
+function timePeriod(start) {
+  if (!start) return "untimed";
+  return start < "12:00" ? "morning" : "afternoon";
+}
+
+function timeLabel({ start, end }) {
+  return start && end ? start + "–" + end : start;
+}
+
+function longDate(key) {
+  const date = readDate(key);
+  return date.getFullYear() + "年" + (date.getMonth() + 1) + "月" + date.getDate() + "日 · 周" + weekday(date);
 }
 
 function newId() {
@@ -377,25 +356,33 @@ function newId() {
   return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
+function normalizeEvents(records) {
+  return records.filter((event) => event && validDate(event.date) && typeof event.id === "string").map((event) => {
+    // Earlier editions stored the schedule as a name and a note.
+    const content = typeof event.content === "string" ? event.content : [event.title, event.note].filter(Boolean).join("\n");
+    const start = /^\d{2}:\d{2}$/.test(event.start) ? event.start : "";
+    const end = start && /^\d{2}:\d{2}$/.test(event.end) ? event.end : "";
+    return { id: event.id, date: event.date, start, end, content };
+  });
+}
+
 const snapshot = JSON.parse(el("snapshot").textContent);
-const storageKey = `quarter-planner.2026-12.${snapshot.id}`;
+const storageKey = "quarter-planner.2026-12." + snapshot.id;
 let storageAvailable = true;
 let events = loadEvents();
-let selectedDate = validDate(dateKey(new Date())) ? dateKey(new Date()) : "2026-12-01";
+let editorDate = "";
 let editingId = null;
 let toastTimer;
 let printScope = "all";
-const rememberedDates = new Map();
-const compact = matchMedia("(max-width: 850px)");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
 function loadEvents() {
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey));
-    return Array.isArray(saved) ? saved : snapshot.events;
+    return normalizeEvents(Array.isArray(saved) ? saved : snapshot.events);
   } catch {
     storageAvailable = false;
-    return snapshot.events;
+    return normalizeEvents(snapshot.events);
   }
 }
 
@@ -444,210 +431,153 @@ function monthDays({ year, number }) {
   return Array.from({ length }, (_, index) => new Date(year, number - 1, index - offset + 1, 12));
 }
 
-function eventStrip(event) {
-  const preview = make("span", "event-strip", `${event.start ? `${event.start} ` : ""}${event.title}`);
-  preview.dataset.category = event.category;
-  return preview;
+function eventCard(event, { interactive = true, showDate = false } = {}) {
+  const card = make(interactive ? "button" : "div", "event-card");
+  card.dataset.period = timePeriod(event.start);
+  if (interactive) {
+    card.type = "button";
+    card.dataset.eventId = event.id;
+  }
+  if (showDate) card.append(make("span", "event-date", longDate(event.date)));
+  if (event.start) card.append(make("span", "event-time", timeLabel(event)));
+  card.append(make("span", "event-content", event.content));
+  return card;
 }
 
-function eventCard(event, showDate = false) {
-  const button = make("button", "event-card");
-  button.type = "button";
-  button.dataset.category = event.category;
-  button.dataset.eventId = event.id;
-  const meta = make("span", "event-meta");
-  const date = readDate(event.date);
-  meta.append(make("span", "", `${showDate ? `${date.getMonth() + 1}月${date.getDate()}日 · ` : ""}${timeLabel(event)}`), make("span", "", categories[event.category]));
-  button.append(meta, make("span", "event-title", event.title));
-  if (event.note) button.append(make("span", "event-note", event.note));
-  return button;
-}
+function renderMonth(month, byDate, { printing = false, today = "" } = {}) {
+  const key = monthKey(month);
+  const label = monthLabel(month);
+  const section = make("section", "month");
+  const title = make("h2", "", month.name);
+  const head = make("header", "month-head");
+  title.lang = "en";
+  section.setAttribute("aria-label", label);
+  head.append(title, make("p", "", label));
+  const shell = make("div", "calendar-shell");
+  const weekdaysRow = make("div", "weekdays");
+  weekdaysRow.setAttribute("aria-hidden", "true");
+  weekdaysRow.append(...weekdays.map((day) => make("span", "", "周" + day)));
+  shell.append(weekdaysRow);
+  const days = monthDays(month);
+  section.style.setProperty("--weeks", days.length / 7);
 
-for (const [index, month] of months.entries()) {
-  const button = make("button", "month-tab", monthLabel(month));
-  button.type = "button";
-  button.dataset.month = index;
-  el("months").append(button);
-}
-for (const day of weekdays) el("weekdays").append(make("span", "", `周${day}`));
-for (const [value, label] of Object.entries(categories)) {
-  const item = make("span");
-  item.dataset.category = value;
-  item.append(make("i", "dot"), document.createTextNode(label));
-  el("legend").append(item);
-  el("event-category").add(new Option(label, value));
+  for (let index = 0; index < days.length; index += 7) {
+    const week = make("div", "week");
+    for (const [column, date] of days.slice(index, index + 7).entries()) {
+      const dateId = dateKey(date);
+      const outside = !dateId.startsWith(key + "-");
+      const cell = make("div", outside ? "day-cell outside" : "day-cell");
+      const isToday = !printing && !outside && dateId === today;
+      cell.classList.toggle("today", isToday);
+      cell.style.setProperty("--column", column + 1);
+
+      const canAdd = !outside && !printing;
+      const dayHead = make(canAdd ? "button" : "div", "day-head");
+      dayHead.append(make("span", "day-number", date.getDate()));
+      if (canAdd) {
+        dayHead.type = "button";
+        dayHead.dataset.add = dateId;
+        dayHead.setAttribute("aria-label", longDate(dateId) + "，添加日程");
+        if (isToday) {
+          dayHead.setAttribute("aria-current", "date");
+          dayHead.append(make("span", "today-mark", "今天"));
+        }
+        const plus = make("span", "day-add", "+");
+        plus.setAttribute("aria-hidden", "true");
+        dayHead.append(plus);
+      }
+      cell.append(dayHead);
+
+      const entries = outside ? [] : byDate.get(dateId) || [];
+      if (entries.length) {
+        const group = make("div", "day-event-group");
+        const list = make("div", "day-events");
+        const groupLabel = make("span", "day-event-label", date.getDate() + "日 · " + weekday(date));
+        group.setAttribute("aria-label", longDate(dateId) + "的日程");
+        list.append(...entries.map((entry) => eventCard(entry, { interactive: !printing })));
+        group.append(groupLabel, list);
+        cell.append(group);
+      }
+      week.append(cell);
+    }
+    shell.append(week);
+  }
+  section.append(head, shell);
+  return section;
 }
 
 function render() {
-  const index = monthIndex(selectedDate);
-  const month = months[index];
-  const byDate = groupEvents(events);
   const today = dateKey(new Date());
-  const monthCount = events.filter((event) => monthIndex(event.date) === index).length;
-  el("month-name").textContent = month.name;
-  el("month-date").textContent = monthLabel(month);
-  el("month-count").textContent = `${monthCount} 项日程`;
-  el("orbit-number").textContent = pad(month.number);
-  for (const tab of el("months").children) tab.setAttribute("aria-pressed", Number(tab.dataset.month) === index);
-
-  const grid = document.createDocumentFragment();
-  for (const date of monthDays(month)) {
-    const key = dateKey(date);
-    const outside = date.getMonth() + 1 !== month.number;
-    const active = key === selectedDate;
-    const dayEvents = byDate.get(key) || [];
-    const cell = make("div", "day-cell");
-    cell.classList.toggle("weekend", [0, 6].includes(date.getDay()));
-    cell.classList.toggle("outside", outside);
-    cell.classList.toggle("selected", active);
-    const label = make("div", "day-label");
-    label.append(make("span", "day-number", date.getDate()));
-    if (!outside && key === today) label.append(make("span", "today-mark", "今天"));
-    cell.append(label);
-    cell.setAttribute("aria-hidden", "true");
-    if (!outside) {
-      cell.removeAttribute("aria-hidden");
-      label.setAttribute("aria-hidden", "true");
-      const target = make("button", "day-target");
-      target.type = "button";
-      target.dataset.date = key;
-      target.tabIndex = active ? 0 : -1;
-      target.setAttribute("aria-label", `${monthLabel(month)}${date.getDate()}日，周${weekday(date)}，${dayEvents.length} 项日程`);
-      target.setAttribute("aria-pressed", active);
-      if (key === today) target.setAttribute("aria-current", "date");
-      const preview = make("div", "day-preview");
-      preview.setAttribute("aria-hidden", "true");
-      preview.append(...dayEvents.slice(0, 2).map(eventStrip));
-      if (dayEvents.length > 2) preview.append(make("span", "extra", `+${dayEvents.length - 2}`));
-      cell.append(preview, target);
-    }
-    grid.append(cell);
-  }
-  el("calendar").replaceChildren(grid);
-
-  const day = readDate(selectedDate);
-  const dayEvents = byDate.get(selectedDate) || [];
-  el("day-number").textContent = day.getDate();
-  el("day-month").textContent = `日 / ${month.number}月`;
-  el("day-week").textContent = `星期${weekday(day)}`;
-  el("day-count").textContent = `${dayEvents.length} 项日程`;
-  if (dayEvents.length) {
-    const list = make("div", "event-list");
-    list.append(...dayEvents.map((event) => eventCard(event)));
-    el("day-events").replaceChildren(list);
-  } else {
-    const empty = make("div", "empty");
-    empty.append(make("div", "empty-mark"), make("p", "", "这一天还没有安排"));
-    el("day-events").replaceChildren(empty);
-  }
+  const byDate = groupEvents(events);
+  el("schedule-count").textContent = events.length + " 项日程";
+  el("calendar-range").replaceChildren(...months.map((month) => renderMonth(month, byDate, { today })));
 }
 
-function selectDate(date) {
-  selectedDate = date;
-  rememberedDates.set(monthIndex(date), date);
-  render();
+function focusCalendarItem(key, value, scroll = false) {
+  const target = [...el("calendar-range").querySelectorAll("[data-" + key + "]")].find((node) => node.getAttribute("data-" + key) === value);
+  if (!target) return;
+  if (scroll) target.scrollIntoView({ behavior: reducedMotion.matches ? "instant" : "smooth", block: "center" });
+  target.focus({ preventScroll: true });
 }
-
-function focusDay(date) {
-  el("calendar").querySelector(`[data-date="${date}"]`)?.focus({ preventScroll: true });
-}
-
-function scrollToAgenda() {
-  if (compact.matches) el("agenda").scrollIntoView({ behavior: reducedMotion.matches ? "instant" : "smooth", block: "start" });
-}
-
-el("back-to-calendar").addEventListener("click", () => {
-  focusDay(selectedDate);
-  el("months").scrollIntoView({ behavior: reducedMotion.matches ? "instant" : "smooth", block: "start" });
-});
-
-el("months").addEventListener("click", (event) => {
-  const button = event.target.closest("[data-month]");
-  if (!button) return;
-  const index = Number(button.dataset.month);
-  if (index === monthIndex(selectedDate)) return;
-  selectDate(rememberedDates.get(index) || `${monthKey(months[index])}-01`);
-});
-
-el("calendar").addEventListener("click", (event) => {
-  const button = event.target.closest("[data-date]");
-  if (!button) return;
-  selectDate(button.dataset.date);
-  focusDay(selectedDate);
-  if (event.detail) scrollToAgenda();
-});
-
-el("calendar").addEventListener("keydown", (event) => {
-  const shifts = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
-  const shift = shifts[event.key];
-  if (!shift) return;
-  event.preventDefault();
-  const date = readDate(selectedDate);
-  date.setDate(date.getDate() + shift);
-  const next = dateKey(date);
-  if (!validDate(next)) return;
-  selectDate(next);
-  focusDay(next);
-});
 
 for (const button of document.querySelectorAll("[data-close]")) {
   button.addEventListener("click", () => button.closest("dialog").close());
 }
 
-function openEditor(event) {
+function openEditor(date, event) {
+  editorDate = date;
   editingId = event?.id || null;
   el("editor-heading").textContent = event ? "编辑日程" : "添加日程";
-  el("event-title").value = event?.title || "";
-  el("event-date").value = event?.date || selectedDate;
-  el("event-category").value = event?.category || "life";
+  el("editor-date").textContent = longDate(date);
+  el("event-content").value = event?.content || "";
   el("event-start").value = event?.start || "";
   el("event-end").value = event?.end || "";
-  el("event-note").value = event?.note || "";
-  el("event-title").setCustomValidity("");
+  el("event-content").setCustomValidity("");
   el("event-end").setCustomValidity("");
   el("delete").hidden = !event;
   el("editor").showModal();
 }
 
-el("add").addEventListener("click", () => openEditor());
-el("day-events").addEventListener("click", (event) => {
-  const button = event.target.closest("[data-event-id]");
-  if (button) openEditor(events.find((item) => item.id === button.dataset.eventId));
+el("calendar-range").addEventListener("click", (event) => {
+  const card = event.target.closest("[data-event-id]");
+  const entry = card && events.find((item) => item.id === card.dataset.eventId);
+  if (entry) {
+    openEditor(entry.date, entry);
+    return;
+  }
+  const day = event.target.closest("[data-add]");
+  if (day) openEditor(day.dataset.add);
 });
 
-for (const id of ["event-title", "event-start", "event-end"]) {
-  el(id).addEventListener("input", () => {
-    el("event-title").setCustomValidity("");
-    el("event-end").setCustomValidity("");
-  });
+el("event-content").addEventListener("input", () => el("event-content").setCustomValidity(""));
+for (const id of ["event-start", "event-end"]) {
+  el(id).addEventListener("input", () => el("event-end").setCustomValidity(""));
 }
 
 el("event-form").addEventListener("submit", (submitEvent) => {
   submitEvent.preventDefault();
-  const title = el("event-title").value.trim();
-  const date = el("event-date").value;
+  const content = el("event-content").value.trim();
   const start = el("event-start").value;
   const end = el("event-end").value;
-  if (!title) {
-    el("event-title").setCustomValidity("请输入日程名称。");
-    el("event-title").reportValidity();
+  if (!content) {
+    el("event-content").setCustomValidity("请输入日程内容。");
+    el("event-content").reportValidity();
     return;
   }
-  if (!validDate(date)) return;
   if (end && (!start || end <= start)) {
     el("event-end").setCustomValidity("结束时间需晚于开始时间。");
     el("event-end").reportValidity();
     return;
   }
-  const entry = { id: editingId || newId(), title, date, start, end, category: el("event-category").value, note: el("event-note").value.trim() };
+  const entry = { id: editingId || newId(), date: editorDate, start, end, content };
   const latest = storageAvailable ? loadEvents() : events;
   const entryIndex = latest.findIndex((item) => item.id === entry.id);
   const updated = [...latest];
   updated[entryIndex < 0 ? updated.length : entryIndex] = entry;
   saveEvents(updated);
   el("editor").close();
-  selectDate(date);
-  el("day-events").querySelector(`[data-event-id="${entry.id}"]`)?.focus({ preventScroll: true });
+  render();
+  focusCalendarItem("event-id", entry.id);
   notify(storageAvailable ? "日程已保存" : "日程已更新，请下载副本保留");
 });
 
@@ -657,7 +587,7 @@ el("delete").addEventListener("click", () => {
   saveEvents(latest.filter((item) => item.id !== editingId));
   el("editor").close();
   render();
-  el("add").focus({ preventScroll: true });
+  focusCalendarItem("add", editorDate);
   notify(storageAvailable ? "日程已删除" : "日程已删除，请下载副本保留变更");
 });
 
@@ -665,13 +595,15 @@ function renderSearch() {
   const query = el("search-input").value.trim().toLowerCase();
   const result = el("search-results");
   if (!query) {
-    result.replaceChildren(make("p", "", "输入关键词，在三个月内查找。"));
+    result.replaceChildren(make("p", "empty", "输入关键词，在三个月内查找。"));
     el("search-count").textContent = "";
     return;
   }
-  const matches = events.filter((event) => `${event.title} ${event.note} ${categories[event.category]} ${event.date}`.toLowerCase().includes(query)).sort(inOrder);
-  el("search-count").textContent = `找到 ${matches.length} 项日程`;
-  result.replaceChildren(...(matches.length ? matches.map((event) => eventCard(event, true)) : [make("p", "", "没有找到相关日程。")]));
+  const matches = events.filter((event) => [
+    event.content, event.date, longDate(event.date), event.start, event.end, periodLabels[timePeriod(event.start)]
+  ].join(" ").toLowerCase().includes(query)).sort(inOrder);
+  el("search-count").textContent = "找到 " + matches.length + " 项日程";
+  result.replaceChildren(...(matches.length ? matches.map((event) => eventCard(event, { showDate: true })) : [make("p", "empty", "没有找到相关日程。")]));
 }
 
 function openSearch() {
@@ -684,12 +616,9 @@ el("search-open").addEventListener("click", openSearch);
 el("search-input").addEventListener("input", renderSearch);
 el("search-results").addEventListener("click", (event) => {
   const button = event.target.closest("[data-event-id]");
-  const entry = button && events.find((item) => item.id === button.dataset.eventId);
-  if (!entry) return;
+  if (!button) return;
   el("search-dialog").close();
-  selectDate(entry.date);
-  el("day-events").querySelector(`[data-event-id="${entry.id}"]`)?.focus({ preventScroll: true });
-  scrollToAgenda();
+  focusCalendarItem("event-id", button.dataset.eventId, true);
 });
 document.addEventListener("keydown", (event) => {
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k" && !document.querySelector("dialog[open]")) {
@@ -698,24 +627,31 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
-// Clone the document and remove the live UI state before embedding the snapshot.
+function staticList() {
+  const list = document.createDocumentFragment();
+  for (const [key, entries] of groupEvents(events)) {
+    list.append(make("h2", "", longDate(key)));
+    list.append(...entries.map((event) => eventCard(event, { interactive: false })));
+  }
+  return list;
+}
+
 el("share").addEventListener("click", () => {
   const copy = document.documentElement.cloneNode(true);
   copy.querySelector("#snapshot").textContent = JSON.stringify({ id: newId(), events }).replace(/</g, "\\u003c");
-  for (const selector of ["#calendar", "#months", "#weekdays", "#legend", "#event-category", "#day-events", "#search-results", "#search-count", "#print-sheet", "#toast"]) {
+  for (const selector of ["#calendar-range", "#schedule-count", "#search-results", "#search-count", "#print-sheet", "#toast"]) {
     copy.querySelector(selector).replaceChildren();
   }
-  for (const field of copy.querySelectorAll("textarea, input:not([type=radio])")) field.value = "";
+  for (const field of copy.querySelectorAll("textarea, input")) field.value = "";
   for (const dialog of copy.querySelectorAll("dialog[open]")) dialog.removeAttribute("open");
   copy.querySelector("#toast").hidden = true;
   copy.querySelector("#app").hidden = true;
   copy.querySelector("#offline-preview").hidden = false;
-  copy.querySelector("#offline-events").replaceChildren(renderDetails(groupEvents(events)));
+  copy.querySelector("#offline-events").replaceChildren(staticList());
   const url = URL.createObjectURL(new Blob(["<!doctype html>\n", copy.outerHTML], { type: "text/html;charset=utf-8" }));
   const link = make("a");
-  const day = dateKey(new Date());
   link.href = url;
-  link.download = `三月手账_分享副本_${day}.html`;
+  link.download = "三月手账_分享副本_" + dateKey(new Date()) + ".html";
   document.body.append(link);
   link.click();
   link.remove();
@@ -723,74 +659,16 @@ el("share").addEventListener("click", () => {
   notify("分享副本已生成，可发送下载的 HTML 文件");
 });
 
-function printHeader(title, subtitle, right) {
-  const header = make("header", "print-header");
-  const left = make("div");
-  left.append(make("h2", "", title), make("p", "", subtitle));
-  header.append(left, make("p", "", right));
-  return header;
-}
-
-function renderDetails(byDate) {
-  const details = document.createDocumentFragment();
-  for (const [key, dayEvents] of byDate) {
-    const date = readDate(key);
-    details.append(make("h3", "detail-group-title", `${date.getMonth() + 1}月${date.getDate()}日 · 星期${weekday(date)}`));
-    for (const event of dayEvents) {
-      const item = make("div", "detail-event");
-      item.dataset.category = event.category;
-      item.append(make("p", "detail-meta", `${timeLabel(event)} · ${categories[event.category]}`), make("p", "detail-title", event.title));
-      if (event.note) item.append(make("p", "detail-note", event.note));
-      details.append(item);
-    }
-  }
-  return details;
-}
-
 function renderPrint(scope) {
-  const index = monthIndex(selectedDate);
-  const selectedMonths = scope === "current" ? [months[index]] : months;
-  const range = new Set(selectedMonths.map(monthKey));
-  const byDate = groupEvents(events.filter((event) => range.has(event.date.slice(0, 7))));
-  const pages = document.createDocumentFragment();
-  for (const month of selectedMonths) {
-    const page = make("section", "print-month");
-    page.append(printHeader(month.name, monthLabel(month), "三月手账 · 月历"));
-    const weekHeader = make("div", "print-week");
-    weekHeader.append(...weekdays.map((day) => make("span", "print-weekday", `周${day}`)));
-    page.append(weekHeader);
-    const days = monthDays(month);
-    page.style.setProperty("--weeks", days.length / 7);
-    for (let start = 0; start < days.length; start += 7) {
-      const week = make("div", "print-week");
-      for (const date of days.slice(start, start + 7)) {
-        const outside = date.getMonth() + 1 !== month.number;
-        const cell = make("div", outside ? "print-cell outside" : "print-cell");
-        const entries = outside ? [] : byDate.get(dateKey(date)) || [];
-        cell.append(make("b", "", date.getDate()), ...entries.slice(0, 3).map(eventStrip));
-        if (entries.length > 3) cell.append(make("div", "extra", `另有 ${entries.length - 3} 项`));
-        week.append(cell);
-      }
-      page.append(week);
-    }
-    pages.append(page);
-  }
-  if (byDate.size) {
-    const details = make("section", "print-details");
-    const label = scope === "current" ? monthLabel(months[index]) : "2026年12月—2027年2月";
-    details.append(printHeader("日程明细", label, "三月手账"), renderDetails(byDate));
-    pages.append(details);
-  }
-  el("print-sheet").replaceChildren(pages);
+  const selected = scope === "all" ? months : months.filter((month) => monthKey(month) === scope);
+  const byDate = groupEvents(events);
+  el("print-sheet").replaceChildren(...selected.map((month) => renderMonth(month, byDate, { printing: true })));
 }
 
-el("print-open").addEventListener("click", () => {
-  el("print-current").textContent = `当前月份 · ${monthLabel(months[monthIndex(selectedDate)])}`;
-  el("print-dialog").showModal();
-});
+el("print-open").addEventListener("click", () => el("print-dialog").showModal());
 el("print-form").addEventListener("submit", (event) => {
   event.preventDefault();
-  printScope = new FormData(el("print-form")).get("scope");
+  printScope = el("print-scope").value;
   el("print-dialog").close();
   renderPrint(printScope);
   window.print();
@@ -798,7 +676,7 @@ el("print-form").addEventListener("submit", (event) => {
 window.addEventListener("beforeprint", () => renderPrint(printScope));
 window.addEventListener("afterprint", () => { printScope = "all"; });
 window.addEventListener("storage", (event) => {
-  if (event.key !== storageKey) return;
+  if (event.key !== storageKey && event.key !== null) return;
   events = loadEvents();
   refreshStorageStatus();
   render();
@@ -806,7 +684,7 @@ window.addEventListener("storage", (event) => {
 });
 
 refreshStorageStatus();
-selectDate(selectedDate);
+render();
 el("offline-preview").hidden = true;
 el("app").hidden = false;
 </script>
