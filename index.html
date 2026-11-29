@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-skin="pine">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#193a32">
-<title>三月手账 · 离线日程</title>
+<title>工作日历</title>
 <style>
 :root {
   color-scheme: light;
@@ -14,10 +14,63 @@
   --muted: #625f53;
   --line: #ddd8cb;
   --forest: #193a32;
-  --mint: #e1eae0;
   --rust: #9e442c;
+  --cover: #193a32;
+  --cover-ink: #faf4df;
+  --cover-meta: #d0dcc9;
+  --cover-rule: #b96b46;
+  --band: #edeadf;
+  --weekend: #fcf8ed;
+  --outside: #f3f0e6;
+  --hover: #e9eee2;
+  --surface-radius: 8px;
+  --control-radius: 6px;
   --serif: Georgia, "Songti SC", SimSun, serif;
   --body: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --display: var(--serif);
+  --display-weight: 400;
+}
+:root[data-skin="office"] {
+  --ground: #f0f3f8;
+  --paper: #fbfcff;
+  --ink: #152343;
+  --muted: #465471;
+  --line: #cbd4e1;
+  --forest: #203f7a;
+  --rust: #315baa;
+  --cover: #172a4b;
+  --cover-ink: #fbfcff;
+  --cover-meta: #c5d6f3;
+  --cover-rule: #688bd0;
+  --band: #e6edf7;
+  --weekend: #f1f4fa;
+  --outside: #eaeef5;
+  --hover: #e6eefc;
+  --surface-radius: 5px;
+  --control-radius: 5px;
+  --display: Aptos, "Segoe UI", var(--body);
+  --display-weight: 650;
+}
+:root[data-skin="peach"] {
+  --ground: #fff8ee;
+  --paper: #fffdf8;
+  --ink: #513936;
+  --muted: #785652;
+  --line: #e8d4c4;
+  --forest: #7d463d;
+  --rust: #a84c46;
+  --cover: #fbe0ca;
+  --cover-ink: #623b36;
+  --cover-meta: #7c4c45;
+  --cover-rule: #dfa185;
+  --band: #f9eadb;
+  --weekend: #fff4e3;
+  --outside: #f8ebdc;
+  --hover: #f8e8dc;
+  --surface-radius: 16px;
+  --control-radius: 14px;
+  --display: "Trebuchet MS", var(--body);
+  --display-weight: 650;
 }
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -39,28 +92,38 @@ h1, h2, h3, p { margin: 0; }
 .icon.copy::before { transform: translate(2px, -2px); }
 .icon.copy::after { background: var(--paper); transform: translate(-2px, 2px); }
 .wrap { width: min(100% - 72px, 1312px); margin-inline: auto; }
-.topbar { position: sticky; top: 0; z-index: 3; background: var(--paper); border-bottom: 1px solid #d2d3c4; }
+.topbar { position: sticky; top: 0; z-index: 3; background: var(--paper); border-bottom: 1px solid var(--line); }
 .topbar .wrap { min-height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.titlebar { display: flex; align-items: center; gap: 14px; }
 .brand { display: flex; align-items: center; gap: 11px; white-space: nowrap; }
 .brand-mark { position: relative; width: 30px; height: 30px; border: 1px solid var(--forest); border-radius: 50%; }
 .brand-mark::before, .brand-mark::after { content: ""; position: absolute; inset: 3px 9px; border: 1px solid var(--forest); border-radius: 50%; transform: rotate(44deg); }
 .brand-mark::after { transform: rotate(-44deg); }
+[data-skin="office"] .brand-mark, [data-skin="peach"] .brand-mark { border-radius: var(--control-radius); }
+[data-skin="office"] .brand-mark::before, [data-skin="peach"] .brand-mark::before { inset: 31% 0 auto; border: 0; border-top: 1px solid var(--forest); border-radius: 0; transform: none; }
+[data-skin="office"] .brand-mark::after, [data-skin="peach"] .brand-mark::after { inset: 53% auto auto 29%; width: 3px; height: 3px; border: 0; background: var(--forest); box-shadow: 7px 0 var(--forest); transform: none; }
 .brand-name { font-size: 17px; font-weight: 750; letter-spacing: .09em; }
-.actions, .form-actions { display: flex; align-items: center; gap: 8px; }
-.button { min-height: 40px; border: 1px solid var(--line); border-radius: 6px; padding: 8px 13px; background: var(--paper); display: inline-flex; align-items: center; justify-content: center; gap: 7px; font-weight: 600; white-space: nowrap; transition: background .16s, border-color .16s; }
-.button:hover { background: #f3f0e7; border-color: #a9aa99; }
+.actions, .form-actions, .skin-switch { display: flex; align-items: center; gap: 8px; }
+.skin-switch { gap: 2px; padding: 3px; background: var(--band); border: 1px solid var(--line); border-radius: var(--control-radius); }
+.skin-option { min-height: 32px; padding: 4px 8px; border: 1px solid transparent; border-radius: calc(var(--control-radius) - 2px); background: transparent; color: var(--muted); white-space: nowrap; font-size: 12px; font-weight: 600; }
+.skin-option:hover { background: var(--hover); color: var(--ink); }
+.skin-option[aria-pressed="true"] { background: var(--paper); border-color: var(--line); color: var(--forest); box-shadow: 0 1px 2px #26312c17; }
+.button { min-height: 40px; border: 1px solid var(--line); border-radius: var(--control-radius); padding: 8px 13px; background: var(--paper); display: inline-flex; align-items: center; justify-content: center; gap: 7px; font-weight: 600; white-space: nowrap; transition: background .16s, border-color .16s; }
+.button:hover { background: var(--hover); border-color: var(--muted); }
 .button.primary { background: var(--forest); border-color: var(--forest); color: #fffdf7; }
-.button.primary:hover { background: #2b5347; }
+.button.primary:hover { filter: brightness(1.15); }
 .button.flat { background: transparent; border-color: transparent; }
-.button.flat:hover { background: #eeeade; }
+.button.flat:hover { background: var(--hover); }
 .button.danger { color: #983820; }
-.masthead { overflow: hidden; background: var(--forest); color: #faf4df; border-bottom: 3px solid #b96b46; }
+.masthead { overflow: hidden; background: var(--cover); color: var(--cover-ink); border-bottom: 3px solid var(--cover-rule); }
 .masthead .wrap { min-height: 217px; position: relative; display: flex; align-items: center; justify-content: space-between; gap: 32px; }
 .masthead-copy { padding-block: 25px 28px; position: relative; z-index: 1; }
-.masthead h1 { font: 400 clamp(58px, 7.4vw, 109px)/.99 var(--serif); letter-spacing: -.07em; margin: 4px 0 13px -4px; }
+.masthead h1 { font: var(--display-weight) clamp(56px, 7.1vw, 102px)/.99 var(--display); letter-spacing: -.065em; margin: 4px 0 13px -4px; }
 .masthead-bottom { display: flex; align-items: center; gap: 12px; }
 .masthead-date { font-size: 15px; letter-spacing: .11em; }
-.masthead-count { padding-left: 12px; border-left: 1px solid #789582; color: #cfdbca; font-size: 12px; }
+.masthead-count { padding-left: 12px; border-left: 1px solid var(--cover-meta); color: var(--cover-meta); font-size: 12px; }
+.theme-art { display: none; pointer-events: none; }
+[data-skin="pine"] .orbit, [data-skin="office"] .office-art, [data-skin="peach"] .peach-art { display: block; }
 .orbit { width: 44%; position: absolute; right: 3%; top: 50%; height: 350px; transform: translateY(-50%); color: #8ca08c; pointer-events: none; }
 .orbit::before, .orbit::after { content: ""; position: absolute; width: 86%; height: 66%; inset: 17% 7%; border: 1px solid #668474; border-radius: 50%; transform: rotate(-20deg); }
 .orbit::after { transform: rotate(20deg); }
@@ -68,45 +131,68 @@ h1, h2, h3, p { margin: 0; }
 .orbit-line::before, .orbit-line::after { content: ""; position: absolute; width: 7px; height: 7px; border-radius: 50%; background: #db9e71; top: -4px; left: 7%; }
 .orbit-line::after { left: auto; right: 7%; background: #c7d6bf; }
 .orbit-tick { position: absolute; top: 47%; left: 50%; height: 6%; border-left: 1px solid #9aaa99; }
+.office-art {
+  position: absolute; inset: 0 0 0 auto; width: 44%;
+  background: repeating-linear-gradient(90deg, transparent 0 27px, #dce9ff19 27px 28px), repeating-linear-gradient(0deg, transparent 0 27px, #dce9ff19 27px 28px);
+  mask-image: linear-gradient(90deg, transparent, #000 25%);
+}
+.office-art::before, .office-art::after { content: ""; position: absolute; top: 37%; height: 9px; }
+.office-art::before { left: 27%; width: 42%; background: #5a85d1; box-shadow: 28px 25px #4568a5, 57px 50px #789bd9; }
+.office-art::after { left: 22%; width: 2px; background: #c1d4f5; box-shadow: 28px 25px #c1d4f5, 57px 50px #c1d4f5; }
+[data-skin="peach"] .masthead { border: 0; background: transparent; }
+[data-skin="peach"] .masthead .wrap {
+  overflow: hidden; min-height: 202px; margin-top: 14px; padding-inline: 24px;
+  border: 1px solid #f0c9ae; border-radius: 23px;
+  background: radial-gradient(circle, #d78b6b52 .7px, transparent 1px) 0 0 / 10px 10px, var(--cover);
+}
+.peach-art {
+  position: absolute; inset: auto 0 0 auto; height: 100%; width: auto;
+}
 
-.calendar-guide { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding-block: 18px 6px; }
-.calendar-guide p { color: var(--muted); font-size: 13px; }
-.legend { display: flex; gap: 7px 15px; flex-wrap: wrap; color: var(--muted); font-size: 12px; }
-.legend span { display: inline-flex; gap: 6px; align-items: center; white-space: nowrap; }
-.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex: none; }
-[data-period="morning"] { --accent: #32665b; --tint: #e3ede7; }
-[data-period="afternoon"] { --accent: #97482e; --tint: #f6e8df; }
-[data-period="untimed"] { --accent: #66597d; --tint: #eeebf4; }
-.calendar-range { display: grid; gap: 30px; }
+[data-period="morning"] { --edge: #3468ac; --event-ink: #234d87; --tint: #e0eeff; --event-border: #d0dff1; }
+[data-period="afternoon"] { --edge: #78569d; --event-ink: #624082; --tint: #ede3f7; --event-border: #dfd1ed; }
+[data-period="untimed"] { --edge: #a0aca8; --event-ink: #4c5853; --tint: #fff; --event-border: #d8dedb; }
+.important { --edge: #cf3551; --event-ink: #8d283d; --tint: #ffe0e5; --event-border: #f4c9d1; }
+.expired { --edge: #8c9690; --event-ink: #505a54; --tint: #eceeed; --event-border: #dce0dd; }
+.calendar-range { display: grid; gap: 30px; margin-block-start: 16px; }
 .month { min-width: 0; }
-.month-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 0 9px; border-bottom: 1px solid #a9b2a1; margin-bottom: 10px; }
-.month-head h2 { color: var(--forest); font: 400 clamp(33px, 4vw, 54px)/1.03 var(--serif); letter-spacing: -.055em; }
-.month-head p { color: #515f50; font-size: 13px; font-weight: 650; white-space: nowrap; }
-.calendar-shell { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--paper); box-shadow: 0 2px 4px #433b2010; }
+.month-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 0 9px; border-bottom: 1px solid var(--line); margin-bottom: 10px; }
+.month-head h2 { color: var(--forest); font: var(--display-weight) clamp(33px, 4vw, 54px)/1.03 var(--display); letter-spacing: -.055em; }
+.month-head p { color: var(--muted); font-size: 13px; font-weight: 650; white-space: nowrap; }
+.calendar-shell { border: 1px solid var(--line); border-radius: var(--surface-radius); overflow: hidden; background: var(--paper); box-shadow: 0 2px 4px #433b2010; }
 .weekdays, .week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
-.weekdays { background: #edeadf; }
-.weekdays span { color: #52574b; text-align: center; padding-block: 8px; font-size: 12px; letter-spacing: .12em; }
+.weekdays { background: var(--band); }
+.weekdays span { color: var(--muted); text-align: center; padding-block: 8px; font-size: 12px; letter-spacing: .12em; }
 .weekdays span:nth-child(n+6) { color: var(--rust); }
 .week { border-top: 1px solid var(--line); }
 .day-cell { min-width: 0; min-height: 83px; padding: 5px 7px 7px; border-right: 1px solid var(--line); }
 .day-cell:last-child { border-right: 0; }
-.day-cell:nth-child(n+6) { background: #fcf8ed; }
-.day-cell.outside { background: repeating-linear-gradient(-48deg, #f3f0e6, #f3f0e6 5px, #f5f2e9 5px, #f5f2e9 10px); }
+.day-cell:nth-child(n+6) { background: var(--weekend); }
+.day-cell.outside { background: repeating-linear-gradient(-48deg, var(--outside), var(--outside) 5px, var(--ground) 5px, var(--ground) 10px); }
 .day-head { display: flex; width: 100%; min-height: 34px; align-items: center; gap: 5px; border: 0; border-radius: 4px; background: none; padding: 0 3px; text-align: left; }
-button.day-head:hover, button.day-head:focus-visible { background: #e9eee2; }
-.day-number { display: inline-grid; place-items: center; min-width: 25px; height: 25px; font: 400 23px/1 var(--serif); font-variant-numeric: lining-nums tabular-nums; }
-.outside .day-number { color: #777366; }
+button.day-head:hover, button.day-head:focus-visible { background: var(--hover); }
+.day-number { display: inline-grid; place-items: center; min-width: 25px; height: 25px; font: var(--display-weight) 23px/1 var(--display); font-variant-numeric: lining-nums tabular-nums; }
+[data-skin="peach"] .day-cell:not(.outside) .day-number,
+.day-cell.today .day-number { width: 25px; font-size: 17px; border-radius: 50%; }
+[data-skin="peach"] .day-cell:not(.outside) .day-number { background: #fce9d6; }
+@media screen {
+  [data-skin="peach"] .day-cell:not(.outside) .day-number > span { transform: translateY(.6px); }
+}
+.outside .day-number { color: var(--muted); }
 .day-cell:nth-child(n+6):not(.outside) .day-number, .today-mark { color: var(--rust); }
 .today-mark { font-size: 10px; white-space: nowrap; }
-.today .day-number { background: var(--forest); border-radius: 50%; color: var(--paper) !important; }
-.day-add { margin-left: auto; color: #527162; font: 18px/1 var(--body); }
+.day-cell.today .day-number { background: var(--forest) !important; color: var(--paper) !important; }
+.day-add { margin-left: auto; color: var(--forest); font: 18px/1 var(--body); }
 .day-events { display: grid; gap: 4px; min-width: 0; margin-top: 3px; }
-.event-card { width: 100%; text-align: left; display: grid; gap: 2px; min-width: 0; padding: 5px 6px; border: 1px solid transparent; border-left: 3px solid var(--accent); border-radius: 4px; background: var(--tint); }
-button.event-card:hover { border-color: var(--accent); }
-.event-time { color: var(--accent); font-size: 11px; font-weight: 650; overflow-wrap: anywhere; }
-.event-time span { white-space: nowrap; }
+.event-card { width: 100%; text-align: left; display: grid; gap: 2px; min-width: 0; padding: 5px 6px; border: 1px solid var(--event-border); border-left: 3px solid var(--edge); border-radius: calc(var(--surface-radius) * .5); background: var(--tint); color: #253331; }
+.event-card.expired { color: #404944; }
+button.event-card:hover { border-color: var(--edge); }
+.event-time { color: var(--event-ink); font-size: 11px; font-weight: 650; overflow-wrap: anywhere; }
+.event-time-value, .important-mark { white-space: nowrap; }
+.important-mark { color: #cc0028; font-weight: 800; }
+.event-time-value ~ .important-mark { margin-inline-start: 3px; }
 .event-content { font-size: 13px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
-.event-date { color: var(--accent); font-size: 11px; font-weight: 650; }
+.event-date { color: var(--event-ink); font-size: 11px; font-weight: 650; }
 .editor-date { color: var(--muted); font-size: 13px; }
 .empty { color: var(--muted); font-size: 13px; }
 
@@ -114,26 +200,34 @@ button.event-card:hover { border-color: var(--accent); }
 .status { display: flex; align-items: baseline; gap: 7px; }
 .status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #597659; flex: none; }
 .status.warning::before { background: #a9472e; }
-dialog { padding: 0; color: var(--ink); background: var(--paper); border: 1px solid #c8c1af; border-radius: 12px; width: min(500px, calc(100% - 24px)); max-height: min(calc(100dvh - 24px), 740px); box-shadow: 0 24px 100px #17231d55; }
+dialog { padding: 0; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: max(9px, var(--surface-radius)); width: min(500px, calc(100% - 24px)); max-height: min(calc(100dvh - 24px), 740px); box-shadow: 0 24px 100px #17231d55; }
 dialog::backdrop { background: #182a24a8; }
-.dialog-head { display: flex; justify-content: space-between; gap: 10px; align-items: center; background: #e9ede0; border-bottom: 1px solid #d6ddcc; padding: 12px 18px; }
+.dialog-head { display: flex; justify-content: space-between; gap: 10px; align-items: center; background: var(--band); border-bottom: 1px solid var(--line); padding: 12px 18px; }
 .dialog-head h2 { font-size: 18px; }
 .close { width: 38px; min-height: 38px; padding: 0; font-size: 22px; font-weight: 400; }
 .dialog-body { padding: 18px; }
 .fields { display: grid; gap: 14px; }
 .field { display: grid; gap: 5px; min-width: 0; }
-.field > span { font-size: 13px; font-weight: 650; }
-.field input, .field select, .field textarea { width: 100%; min-width: 0; min-height: 42px; padding: 8px 10px; border: 1px solid #bbb6a8; border-radius: 6px; background: #fffefa; }
+.field > span, .field > label { font-size: 13px; font-weight: 650; }
+.field input, .field select, .field textarea { width: 100%; min-width: 0; min-height: 42px; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--control-radius); background: #fffefa; }
 .field textarea { min-height: 86px; resize: vertical; }
-.field input[type="time"] { display: block; max-width: 100%; }
-.field input[type="time"]::-webkit-date-and-time-value { text-align: left; }
+.field input[type="time"] { display: block; min-inline-size: 0; max-inline-size: 100%; -webkit-appearance: none; appearance: none; }
+.field input[type="time"]::-webkit-date-and-time-value { margin: 0; text-align: left; }
 .field small, .dialog-hint { color: var(--muted); font-size: 12px; }
 .fields-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.content-field { min-inline-size: 0; border: 1px solid var(--line); border-radius: var(--control-radius); background: #fffefa; }
+.content-field:has(textarea:focus) { outline: 2px solid var(--rust); outline-offset: 2px; }
+.content-field textarea { display: block; border: 0; border-radius: inherit; outline: none; background: transparent; }
+.content-actions { display: flex; justify-content: flex-end; padding: 2px 6px 6px; }
+.importance-option { display: inline-flex; align-items: center; gap: 7px; min-height: 38px; padding: 5px 8px; border: 1px solid transparent; border-radius: var(--control-radius); cursor: pointer; font-size: 13px; font-weight: 650; }
+.importance-option:hover { background: var(--hover); }
+.importance-option:has(:checked) { background: #ffe0e5; border-color: #f4c9d1; color: #8d283d; }
+.importance-option input { margin: 0; width: 16px; height: 16px; accent-color: #cc0028; }
 .form-actions { margin-top: 18px; justify-content: flex-end; }
 .delete-action { margin-right: auto; }
 .search-results { display: grid; gap: 7px; max-height: 46dvh; overflow: auto; margin-top: 13px; }
 .search-results p { padding: 4px 0; color: var(--muted); }
-.toast { position: fixed; bottom: max(20px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); max-width: calc(100% - 24px); padding: 9px 16px; background: #203c33; color: #fff; border-radius: 6px; box-shadow: 0 3px 20px #19282040; z-index: 2; text-align: center; }
+.toast { position: fixed; bottom: max(20px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); max-width: calc(100% - 24px); padding: 9px 16px; background: var(--forest); color: #fff; border-radius: var(--control-radius); box-shadow: 0 3px 20px #19282040; z-index: 2; text-align: center; }
 .print-sheet { display: none; }
 
 .offline-preview { margin-block: 24px; max-width: 740px; padding: clamp(16px, 4vw, 32px); border: 1px solid var(--line); border-radius: 9px; background: var(--paper); }
@@ -145,9 +239,16 @@ dialog::backdrop { background: #182a24a8; }
   .wrap { width: calc(100% - 40px); }
   .day-cell { padding-inline: 4px; }
 }
+@media screen and (max-width: 760px) {
+  .topbar .wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; padding-block: 5px; min-height: 0; column-gap: 6px; row-gap: 4px; }
+  .titlebar { display: contents; }
+  .brand { grid-column: 1 / -1; min-height: 28px; }
+  .skin-switch { grid-row: 2; grid-column: 1; justify-self: start; }
+  .topbar .actions { grid-row: 2; grid-column: 2; justify-self: end; }
+  .skin-option { min-height: 40px; padding-inline: 4px; }
+}
 @media screen and (max-width: 660px) {
   .wrap { width: calc(100% - 16px); }
-  .topbar .wrap { min-height: 58px; gap: 7px; }
   .brand { gap: 6px; }
   .brand-mark { width: 25px; height: 25px; }
   .brand-mark::before, .brand-mark::after { inset: 2px 7px; }
@@ -161,12 +262,12 @@ dialog::backdrop { background: #182a24a8; }
   .masthead-copy { padding-block: 19px; }
   .masthead h1 { font-size: clamp(43px, 11vw, 64px); margin: 5px 0 9px -2px; }
   .masthead-date { font-size: 13px; }
-  .masthead-kicker { font-size: 11px; }
   .orbit { right: -16%; width: 68%; height: 230px; opacity: .56; }
-  .calendar-guide { padding-block: 11px 2px; gap: 5px 11px; }
-  .calendar-guide p, .legend { font-size: 11px; }
-  .legend { gap: 6px 12px; }
-  .calendar-range { gap: 19px; }
+  .office-art { right: -6%; width: 54%; opacity: .72; }
+  [data-skin="peach"] .masthead .wrap { min-height: 132px; padding-inline: 12px; margin-top: 8px; border-radius: 16px; }
+  .peach-art { right: -52px; }
+  [data-skin="peach"] .masthead h1 { font-size: clamp(31px, 9.2vw, 60px); margin-left: 0; }
+  .calendar-range { gap: 19px; margin-block-start: 9px; }
   .month-head { padding-top: 7px; }
   .month-head p { font-size: 12px; }
   .weekdays span { padding-block: 5px; font-size: 11px; }
@@ -177,40 +278,55 @@ dialog::backdrop { background: #182a24a8; }
   .day-add { margin-left: 0; font-size: 13px; line-height: 11px; }
   .today-mark { display: none; }
   .day-events { gap: 3px; margin-top: 0; }
-  .day-events .event-card { padding: 3px 1px; border-left-width: 2px; border-radius: 3px; }
+  .day-events .event-card { padding: 3px 1px; border-left-width: 2px; }
   .day-events .event-time { font-size: 10px; line-height: 1.22; font-variant-numeric: tabular-nums; }
-  .day-events .event-time span { display: block; }
+  .day-events .event-time-part { display: block; }
   .day-events .event-content { font-size: 12px; line-height: 1.35; }
   .foot { padding-bottom: 18px; flex-wrap: wrap; gap: 3px 12px; }
   .field input, .field select, .field textarea { font-size: 16px; }
-  .fields-row { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .field input[type="time"] { padding-inline: 7px; }
+  .field input[type="time"]::-webkit-datetime-edit { min-width: 0; padding: 0; }
+  .field input[type="time"]::-webkit-calendar-picker-indicator { padding: 0; margin-inline-start: 2px; }
+  .fields-row { gap: 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; }
 }
-@page { size: A4 landscape; margin: 11mm; }
+@page {
+  size: A4 landscape;
+  margin: 0;
+  @top-left { content: none; }
+  @top-center { content: none; }
+  @top-right { content: none; }
+  @bottom-left { content: none; }
+  @bottom-center { content: none; }
+  @bottom-right { content: none; }
+}
 @media print {
   body { background: white; font-size: 10pt; }
   .app, dialog, .toast, .offline-preview { display: none !important; }
   .print-sheet { display: block; }
   .print-sheet * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-  .print-sheet > .month { break-after: page; }
+  .print-sheet > .month { padding: 10mm 11mm; break-after: page; box-decoration-break: clone; }
   .print-sheet > .month:last-child { break-after: auto; }
-  .print-banner { position: relative; overflow: hidden; display: flex; align-items: center; min-height: 25mm; margin-bottom: 4mm; padding: 3mm 5mm 4mm; border-radius: 1.5mm; color: #faf4df; background: var(--forest); break-after: avoid; }
-  .print-banner-art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .print-banner { position: relative; overflow: hidden; display: flex; align-items: center; min-height: 25mm; margin-bottom: 4mm; padding: 3mm 5mm 4mm; border-radius: calc(var(--surface-radius) * .75); color: var(--cover-ink); background: var(--cover); break-after: avoid; }
+  [data-skin="peach"] .print-banner { height: calc(275mm * 202 / 1312); border: 1px solid #f0c9ae; border-radius: 4mm; }
+  .print-banner-art { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
   .print-banner-copy { position: relative; }
-  .print-banner h2 { font: 400 30pt/1 var(--serif); letter-spacing: -.055em; }
-  .print-banner p { color: #e1e9d9; font-size: 9pt; margin-bottom: 1mm; }
+  .print-banner h2 { font: var(--display-weight) 30pt/1 var(--display); letter-spacing: -.055em; }
+  .print-banner p { color: var(--cover-meta); font-size: 9pt; margin-bottom: 1mm; }
   .print-sheet .calendar-shell { overflow: visible; border: 0; border-radius: 0; box-shadow: none; }
-  .print-sheet .weekdays, .print-sheet .week { gap: 2px; background: #c6cabb; border: 0; border-inline: 2px solid #c6cabb; border-bottom: 2px solid #c6cabb; }
-  .print-sheet .weekdays { border-top: 2px solid #c6cabb; break-after: avoid; }
-  .print-sheet .weekdays span { background: #edeadf; padding-block: 1mm; font-size: 9pt; }
+  .print-sheet .weekdays, .print-sheet .week { gap: 2px; background: var(--line); border: 0; border-inline: 2px solid var(--line); border-bottom: 2px solid var(--line); }
+  .print-sheet .weekdays { border-top: 2px solid var(--line); break-after: avoid; }
+  .print-sheet .weekdays span { background: var(--band); padding-block: 1mm; font-size: 9pt; }
   .print-sheet .week { break-inside: avoid; }
-  .print-sheet .day-cell { border: 0; min-height: calc(131mm / var(--weeks)); padding: 1mm 1.4mm 1.5mm; }
+  .print-sheet .day-cell { border: 0; min-height: calc(117mm / var(--weeks)); padding: 1mm 1.4mm 1.5mm; }
+  [data-skin="peach"] .print-sheet .day-cell { min-height: calc(106mm / var(--weeks)); }
   .print-sheet .day-head { min-height: 5mm; padding: 0; }
   .print-sheet .day-number { height: auto; min-width: 0; font-size: 14pt; }
+  [data-skin="peach"] .print-sheet .day-cell:not(.outside) .day-number { width: 5.6mm; min-width: 5.6mm; height: 5.6mm; font-size: 10.5pt; }
   .print-sheet .day-cell:not(.outside):nth-child(-n+5) { background: white; }
-  .print-sheet .day-cell.outside { background: #f2f1ec; }
+  .print-sheet .day-cell.outside { background: var(--outside); }
   .print-sheet .event-card { padding: .6mm 1mm; gap: .35mm; border-left-width: 1.5pt; break-inside: avoid; }
   .print-sheet .event-time { font-size: 8pt; }
   .print-sheet .event-content { font-size: 9pt; }
@@ -223,7 +339,14 @@ dialog::backdrop { background: #182a24a8; }
 <div class="app" id="app" hidden>
   <header class="topbar">
     <div class="wrap">
-      <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span class="brand-name">三月手账</span></div>
+      <div class="titlebar">
+        <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span class="brand-name">工作日历</span></div>
+        <div class="skin-switch" id="skins" role="group" aria-label="皮肤">
+          <button class="skin-option" type="button" data-skin-option="pine" aria-pressed="true">松绿</button>
+          <button class="skin-option" type="button" data-skin-option="office" aria-pressed="false">专业</button>
+          <button class="skin-option" type="button" data-skin-option="peach" aria-pressed="false">可爱</button>
+        </div>
+      </div>
       <div class="actions" aria-label="日程工具">
         <button class="button flat" id="search-open" type="button" aria-label="搜索日程" title="搜索日程（Ctrl / ⌘ + K）"><span class="icon search" aria-hidden="true"></span><span class="icon-label">搜索</span></button>
         <button class="button" id="print-open" type="button"><span class="icon file" aria-hidden="true"></span>导出 PDF</button>
@@ -234,28 +357,22 @@ dialog::backdrop { background: #182a24a8; }
   <section class="masthead" aria-labelledby="planner-title">
     <div class="wrap">
       <div class="masthead-copy">
-        <h1 id="planner-title" lang="en">Winter Planner</h1>
+        <h1 id="planner-title" lang="en">Work Calendar</h1>
         <div class="masthead-bottom"><p class="masthead-date">2026.12 — 2027.02</p><p class="masthead-count" id="schedule-count"></p></div>
       </div>
-      <div class="orbit" aria-hidden="true"><div class="orbit-line"></div><div class="orbit-tick"></div></div>
+      <div class="theme-art orbit" aria-hidden="true"><div class="orbit-line"></div><div class="orbit-tick"></div></div>
+      <div class="theme-art office-art" aria-hidden="true"></div>
+      <canvas class="theme-art peach-art" id="peach-illustration" width="972" height="404" aria-hidden="true"></canvas>
     </div>
   </section>
   <main class="wrap">
-    <div class="calendar-guide">
-      <p>点日期添加，点日程修改</p>
-      <div class="legend" aria-label="日程颜色">
-        <span data-period="morning"><i class="dot" aria-hidden="true"></i>上午</span>
-        <span data-period="afternoon"><i class="dot" aria-hidden="true"></i>下午</span>
-        <span data-period="untimed"><i class="dot" aria-hidden="true"></i>未填时间</span>
-      </div>
-    </div>
     <div class="calendar-range" id="calendar-range"></div>
     <footer class="foot"><span class="status" id="storage-status" role="status">仅保存在此浏览器</span><span>分享副本会把当前日程写入 HTML 文件</span></footer>
   </main>
 </div>
 
 <section class="offline-preview wrap" id="offline-preview">
-  <h1>三月手账</h1>
+  <h1>工作日历</h1>
   <p>2026年12月—2027年2月</p>
   <p>这是文件预览。要编辑日历，请保存此 HTML，并用支持运行本地网页脚本的浏览器或 HTML 查看器打开。</p>
   <div id="offline-events"></div>
@@ -268,7 +385,15 @@ dialog::backdrop { background: #182a24a8; }
   </header>
   <form class="dialog-body" id="event-form">
     <div class="fields">
-      <label class="field"><span>日程内容</span><textarea id="event-content" required maxlength="1200" rows="4" placeholder="例如：带孩子去图书馆" autofocus></textarea></label>
+      <div class="field">
+        <label for="event-content">日程内容</label>
+        <div class="content-field">
+          <textarea id="event-content" required maxlength="1200" rows="4" placeholder="例如：带孩子去图书馆" autofocus></textarea>
+          <div class="content-actions">
+            <label class="importance-option"><input type="checkbox" id="event-important"><span>重要</span></label>
+          </div>
+        </div>
+      </div>
       <div class="fields-row">
         <label class="field"><span>开始时间</span><input type="time" id="event-start"><small>可留空</small></label>
         <label class="field"><span>结束时间</span><input type="time" id="event-end"><small>可留空</small></label>
@@ -342,6 +467,14 @@ function timePeriod(start) {
   return start < "12:00" ? "morning" : "afternoon";
 }
 
+function currentClock(now = new Date()) {
+  return { date: dateKey(now), time: pad(now.getHours()) + ":" + pad(now.getMinutes()) };
+}
+
+function eventExpired(event, clock) {
+  return event.date < clock.date || (event.date === clock.date && Boolean(event.end) && event.end <= clock.time);
+}
+
 function longDate(key) {
   const date = readDate(key);
   return date.getFullYear() + "年" + (date.getMonth() + 1) + "月" + date.getDate() + "日 · 周" + weekday(date);
@@ -358,20 +491,62 @@ function normalizeEvents(records) {
     const content = typeof event.content === "string" ? event.content : [event.title, event.note].filter(Boolean).join("\n");
     const start = /^\d{2}:\d{2}$/.test(event.start) ? event.start : "";
     const end = start && /^\d{2}:\d{2}$/.test(event.end) ? event.end : "";
-    return { id: event.id, date: event.date, start, end, content };
+    return { id: event.id, date: event.date, start, end, content, important: event.important === true };
   });
 }
 
 const snapshot = JSON.parse(el("snapshot").textContent);
 const storageKey = "quarter-planner.2026-12." + snapshot.id;
-const printBannerArt = createPrintBannerArt();
+const skinKey = storageKey + ".skin";
+const skinOptions = [...el("skins").querySelectorAll("[data-skin-option]")];
+const availableSkins = new Set(skinOptions.map((button) => button.dataset.skinOption));
+const printBannerArt = new Map();
 let storageAvailable = true;
 let events = loadEvents();
 let editorDate = "";
 let editingId = null;
 let toastTimer;
-let printScope = "all";
+let clockTimer;
+let renderedDate = "";
+let printPrepared = false;
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
+function loadSkin() {
+  const fallback = availableSkins.has(snapshot.skin) ? snapshot.skin : "pine";
+  try {
+    const saved = localStorage.getItem(skinKey);
+    return availableSkins.has(saved) ? saved : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function applySkin(skin) {
+  document.documentElement.dataset.skin = skin;
+  for (const button of skinOptions) {
+    button.setAttribute("aria-pressed", button.dataset.skinOption === skin);
+  }
+  const styles = getComputedStyle(document.documentElement);
+  const cover = styles.getPropertyValue("--cover").trim();
+  document.querySelector('meta[name="theme-color"]').content = cover;
+  if (!printBannerArt.has(skin)) {
+    if (skin === "peach") drawPeachIllustration(el("peach-illustration"));
+    printBannerArt.set(skin, createPrintBannerArt(skin, cover, styles.getPropertyValue("--cover-rule").trim()));
+  }
+  if (renderedDate && !printPrepared) renderPrint("all");
+}
+
+el("skins").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-skin-option]");
+  if (!button || button.getAttribute("aria-pressed") === "true") return;
+  const skin = button.dataset.skinOption;
+  applySkin(skin);
+  try {
+    localStorage.setItem(skinKey, skin);
+  } catch {
+    // The active skin still works when local preferences cannot be stored.
+  }
+});
 
 function loadEvents() {
   try {
@@ -428,33 +603,52 @@ function monthDays({ year, number }) {
   return Array.from({ length }, (_, index) => new Date(year, number - 1, index - offset + 1, 12));
 }
 
-function eventCard(event, { interactive = true, showDate = false } = {}) {
+function markExpired(card, expired) {
+  card.classList.toggle("expired", expired);
+  if (expired) card.setAttribute("aria-description", "已过期");
+  else card.removeAttribute("aria-description");
+}
+
+function eventCard(event, { interactive = true, showDate = false, clock = currentClock() } = {}) {
   const card = make(interactive ? "button" : "div", "event-card");
   card.dataset.period = timePeriod(event.start);
-  if (interactive) {
-    card.type = "button";
-    card.dataset.eventId = event.id;
-  }
+  card.dataset.eventId = event.id;
+  card.classList.toggle("important", event.important);
+  markExpired(card, eventExpired(event, clock));
+  if (interactive) card.type = "button";
   if (showDate) card.append(make("span", "event-date", longDate(event.date)));
-  if (event.start) {
+  if (event.start || event.important) {
     const time = make("span", "event-time");
-    time.append(make("span", "", event.start));
-    if (event.end) time.append(make("span", "", "–" + event.end));
+    let lastPart = time;
+    if (event.start) {
+      lastPart = make("span", "event-time-part");
+      lastPart.append(make("span", "event-time-value", event.start));
+      time.append(lastPart);
+    }
+    if (event.end) {
+      lastPart = make("span", "event-time-part");
+      lastPart.append(make("span", "event-time-value", "–" + event.end));
+      time.append(lastPart);
+    }
+    if (event.important) {
+      const marker = make("strong", "important-mark", "!!!");
+      marker.setAttribute("aria-hidden", "true");
+      lastPart.append(make("wbr"), marker, make("span", "sr-only", "重要"));
+    }
     card.append(time);
   }
   card.append(make("span", "event-content", event.content));
   return card;
 }
 
-function createPrintBannerArt() {
-  const canvas = make("canvas");
-  canvas.width = 1750;
-  canvas.height = 160;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return null;
+function fillCircle(ctx, x, y, radius, color) {
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, 2 * Math.PI);
+  ctx.fillStyle = color;
+  ctx.fill();
+}
 
-  ctx.fillStyle = "#193a32";
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+function drawPrintOrbit(ctx) {
   ctx.lineWidth = 1.5;
   ctx.strokeStyle = "#668474";
   for (const angle of [-.34, .34]) {
@@ -468,21 +662,104 @@ function createPrintBannerArt() {
   ctx.moveTo(1325, 70);
   ctx.lineTo(1325, 88);
   ctx.stroke();
-  for (const [x, color] of [[1008, "#db9e71"], [1642, "#c7d6bf"]]) {
-    ctx.beginPath();
-    ctx.arc(x, 79, 4.5, 0, 2 * Math.PI);
-    ctx.fillStyle = color;
-    ctx.fill();
-  }
-  ctx.fillStyle = "#b96b46";
-  ctx.fillRect(0, 156, canvas.width, 4);
+  fillCircle(ctx, 1008, 79, 4.5, "#db9e71");
+  fillCircle(ctx, 1642, 79, 4.5, "#c7d6bf");
+}
 
-  // A foreground image preserves the artwork when printing without CSS backgrounds.
-  const art = make("img", "print-banner-art");
-  art.alt = "";
-  art.decoding = "sync";
-  art.src = canvas.toDataURL("image/png");
-  return art;
+function drawPrintOffice(ctx) {
+  ctx.strokeStyle = "#dce9ff28";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let x = 925; x < 1750; x += 28) {
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, 160);
+  }
+  for (let y = 24; y < 160; y += 28) {
+    ctx.moveTo(925, y);
+    ctx.lineTo(1750, y);
+  }
+  ctx.stroke();
+  for (const [x, y, color] of [[1092, 48, "#5a85d1"], [1198, 77, "#4568a5"], [1304, 106, "#789bd9"]]) {
+    ctx.fillStyle = color;
+    ctx.fillRect(x, y, 285, 10);
+    ctx.fillStyle = "#c1d4f5";
+    ctx.fillRect(x - 27, y, 2, 10);
+  }
+}
+
+function drawPeachHill(ctx, x, y, rx, ry, color, edge) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(rx, ry);
+  const fade = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+  fade.addColorStop(edge, color);
+  fade.addColorStop(1, color + "00");
+  ctx.fillStyle = fade;
+  ctx.fillRect(-1, -1, 2, 2);
+  ctx.restore();
+}
+
+function drawPeachIllustration(canvas) {
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  const width = canvas.width / 2;
+  const height = canvas.height / 2;
+  ctx.save();
+  ctx.scale(2, 2);
+  drawPeachHill(ctx, width * .72, height * .94, 193, 105, "#f7d0b8", .98);
+  drawPeachHill(ctx, width * .74, height * .95, 112, 60, "#f5c1b2", .95);
+
+  ctx.translate(width * .8 - 54, height * .2 + 54);
+  ctx.rotate(-Math.PI / 20);
+  fillCircle(ctx, 0, 0, 63, "#f7bf8a6b");
+  fillCircle(ctx, 0, 0, 54, "#d58b5a");
+  fillCircle(ctx, 0, 0, 52, "#ffd588");
+  fillCircle(ctx, -16, -5, 2.7, "#76493a");
+  fillCircle(ctx, 12, -5, 2.7, "#76493a");
+  fillCircle(ctx, -23, 7, 3.7, "#ee9e87");
+  fillCircle(ctx, 19, 7, 3.7, "#ee9e87");
+  ctx.beginPath();
+  ctx.moveTo(-7, 12);
+  ctx.quadraticCurveTo(0, 18, 7, 12);
+  ctx.strokeStyle = "#76493a";
+  ctx.lineWidth = 1.6;
+  ctx.lineCap = "round";
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawPrintPeach(ctx, width, height) {
+  const artwork = el("peach-illustration");
+  const scale = height / (artwork.height / 2);
+  const spacing = 10 * scale;
+  for (let x = spacing / 2; x < width; x += spacing) {
+    for (let y = spacing / 2; y < height; y += spacing) {
+      fillCircle(ctx, x, y, .75 * scale, "#d78b6b52");
+    }
+  }
+  const artworkWidth = artwork.width * height / artwork.height;
+  ctx.drawImage(artwork, width - artworkWidth, 0, artworkWidth, height);
+}
+
+function createPrintBannerArt(skin, cover, rule) {
+  const canvas = make("canvas", "print-banner-art");
+  canvas.width = 1750;
+  canvas.height = skin === "peach" ? Math.round(canvas.width * 202 / 1312) : 160;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+
+  ctx.fillStyle = cover;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  if (skin === "peach") {
+    drawPrintPeach(ctx, canvas.width, canvas.height);
+  } else {
+    if (skin === "office") drawPrintOffice(ctx);
+    else drawPrintOrbit(ctx);
+    ctx.fillStyle = rule;
+    ctx.fillRect(0, 156, canvas.width, 4);
+  }
+  canvas.setAttribute("aria-hidden", "true");
+  return canvas;
 }
 
 function monthHeading(month, printing) {
@@ -495,13 +772,22 @@ function monthHeading(month, printing) {
   }
   const banner = make("header", "print-banner");
   const copy = make("div", "print-banner-copy");
-  copy.append(make("p", "", "三月手账 · " + monthLabel(month)), title);
-  if (printBannerArt) banner.append(printBannerArt.cloneNode());
+  copy.append(make("p", "", "工作日历 · " + monthLabel(month)), title);
+  const art = printBannerArt.get(document.documentElement.dataset.skin);
+  if (art) {
+    // Paint the foreground before print preview starts, without waiting for image decoding.
+    const painted = art.cloneNode();
+    const context = painted.getContext("2d");
+    if (context) {
+      context.drawImage(art, 0, 0);
+      banner.append(painted);
+    }
+  }
   banner.append(copy);
   return banner;
 }
 
-function renderMonth(month, byDate, { printing = false, today = "" } = {}) {
+function renderMonth(month, byDate, { printing = false, clock }) {
   const key = monthKey(month);
   const section = make("section", "month");
   section.setAttribute("aria-label", monthLabel(month));
@@ -519,12 +805,14 @@ function renderMonth(month, byDate, { printing = false, today = "" } = {}) {
       const dateId = dateKey(date);
       const outside = !dateId.startsWith(key + "-");
       const cell = make("div", outside ? "day-cell outside" : "day-cell");
-      const isToday = !printing && !outside && dateId === today;
+      const isToday = !printing && !outside && dateId === clock.date;
       cell.classList.toggle("today", isToday);
 
       const canAdd = !outside && !printing;
       const dayHead = make(canAdd ? "button" : "div", "day-head");
-      dayHead.append(make("span", "day-number", date.getDate()));
+      const number = make("span", "day-number");
+      number.append(make("span", "", date.getDate()));
+      dayHead.append(number);
       if (canAdd) {
         dayHead.type = "button";
         dayHead.dataset.add = dateId;
@@ -544,7 +832,7 @@ function renderMonth(month, byDate, { printing = false, today = "" } = {}) {
         const list = make("div", "day-events");
         list.setAttribute("role", "group");
         list.setAttribute("aria-label", longDate(dateId) + "的日程");
-        list.append(...entries.map((entry) => eventCard(entry, { interactive: !printing })));
+        list.append(...entries.map((entry) => eventCard(entry, { interactive: !printing, clock })));
         cell.append(list);
       }
       week.append(cell);
@@ -555,11 +843,29 @@ function renderMonth(month, byDate, { printing = false, today = "" } = {}) {
   return section;
 }
 
-function render() {
-  const today = dateKey(new Date());
+function render(clock = currentClock()) {
+  renderedDate = clock.date;
   const byDate = groupEvents(events);
   el("schedule-count").textContent = events.length + " 项日程";
-  el("calendar-range").replaceChildren(...months.map((month) => renderMonth(month, byDate, { today })));
+  el("calendar-range").replaceChildren(...months.map((month) => renderMonth(month, byDate, { clock })));
+  if (!printPrepared) renderPrint("all", clock, byDate);
+}
+
+function refreshEventStatuses(clock) {
+  const expiredIds = new Set(events.filter((event) => eventExpired(event, clock)).map((event) => event.id));
+  for (const card of document.querySelectorAll("#calendar-range [data-event-id], #search-results [data-event-id], #print-sheet [data-event-id]")) {
+    markExpired(card, expiredIds.has(card.dataset.eventId));
+  }
+}
+
+function refreshClock() {
+  clearTimeout(clockTimer);
+  const now = new Date();
+  const clock = currentClock(now);
+  if (renderedDate !== clock.date) render(clock);
+
+  refreshEventStatuses(clock);
+  clockTimer = setTimeout(refreshClock, 60000 - now.getTime() % 60000);
 }
 
 function focusCalendarItem(key, value, scroll = false) {
@@ -581,6 +887,7 @@ function openEditor(date, event) {
   el("event-content").value = event?.content || "";
   el("event-start").value = event?.start || "";
   el("event-end").value = event?.end || "";
+  el("event-important").checked = event?.important === true;
   el("event-content").setCustomValidity("");
   el("event-end").setCustomValidity("");
   el("delete").hidden = !event;
@@ -618,7 +925,7 @@ el("event-form").addEventListener("submit", (submitEvent) => {
     el("event-end").reportValidity();
     return;
   }
-  const entry = { id: editingId || newId(), date: editorDate, start, end, content };
+  const entry = { id: editingId || newId(), date: editorDate, start, end, content, important: el("event-important").checked };
   const latest = storageAvailable ? loadEvents() : events;
   const entryIndex = latest.findIndex((item) => item.id === entry.id);
   const updated = [...latest];
@@ -651,8 +958,9 @@ function renderSearch() {
   const matches = events.filter((event) => [
     event.content, event.date, longDate(event.date), event.start, event.end, periodLabels[timePeriod(event.start)]
   ].join(" ").toLowerCase().includes(query)).sort(inOrder);
+  const clock = currentClock();
   el("search-count").textContent = "找到 " + matches.length + " 项日程";
-  result.replaceChildren(...(matches.length ? matches.map((event) => eventCard(event, { showDate: true })) : [make("p", "empty", "没有找到相关日程。")]));
+  result.replaceChildren(...(matches.length ? matches.map((event) => eventCard(event, { showDate: true, clock })) : [make("p", "empty", "没有找到相关日程。")]));
 }
 
 function openSearch() {
@@ -678,20 +986,23 @@ document.addEventListener("keydown", (event) => {
 
 function staticList() {
   const list = document.createDocumentFragment();
+  const clock = currentClock();
   for (const [key, entries] of groupEvents(events)) {
     list.append(make("h2", "", longDate(key)));
-    list.append(...entries.map((event) => eventCard(event, { interactive: false })));
+    list.append(...entries.map((event) => eventCard(event, { interactive: false, clock })));
   }
   return list;
 }
 
 el("share").addEventListener("click", () => {
   const copy = document.documentElement.cloneNode(true);
-  copy.querySelector("#snapshot").textContent = JSON.stringify({ id: newId(), events }).replace(/</g, "\\u003c");
+  const skin = document.documentElement.dataset.skin;
+  copy.querySelector("#snapshot").textContent = JSON.stringify({ id: newId(), events, skin }).replace(/</g, "\\u003c");
   for (const selector of ["#calendar-range", "#schedule-count", "#search-results", "#search-count", "#print-sheet", "#toast"]) {
     copy.querySelector(selector).replaceChildren();
   }
   for (const field of copy.querySelectorAll("textarea, input")) field.value = "";
+  copy.querySelector("#event-important").checked = false;
   for (const dialog of copy.querySelectorAll("dialog[open]")) dialog.removeAttribute("open");
   copy.querySelector("#toast").hidden = true;
   copy.querySelector("#app").hidden = true;
@@ -700,7 +1011,7 @@ el("share").addEventListener("click", () => {
   const url = URL.createObjectURL(new Blob(["<!doctype html>\n", copy.outerHTML], { type: "text/html;charset=utf-8" }));
   const link = make("a");
   link.href = url;
-  link.download = "三月手账_分享副本_" + dateKey(new Date()) + ".html";
+  link.download = "工作日历_分享副本_" + dateKey(new Date()) + ".html";
   document.body.append(link);
   link.click();
   link.remove();
@@ -708,23 +1019,32 @@ el("share").addEventListener("click", () => {
   notify("分享副本已生成，可发送下载的 HTML 文件");
 });
 
-function renderPrint(scope) {
+function renderPrint(scope, clock = currentClock(), byDate = groupEvents(events)) {
   const selected = scope === "all" ? months : months.filter((month) => monthKey(month) === scope);
-  const byDate = groupEvents(events);
-  el("print-sheet").replaceChildren(...selected.map((month) => renderMonth(month, byDate, { printing: true })));
+  el("print-sheet").replaceChildren(...selected.map((month) => renderMonth(month, byDate, { printing: true, clock })));
+  el("print-sheet").dataset.scope = scope;
 }
 
 el("print-open").addEventListener("click", () => el("print-dialog").showModal());
 el("print-form").addEventListener("submit", (event) => {
   event.preventDefault();
-  printScope = el("print-scope").value;
   el("print-dialog").close();
-  renderPrint(printScope);
+  renderPrint(el("print-scope").value);
+  printPrepared = true;
   window.print();
 });
-window.addEventListener("beforeprint", () => renderPrint(printScope));
-window.addEventListener("afterprint", () => { printScope = "all"; });
+// Keep the artwork in place while print layout starts, including browser-menu printing.
+window.addEventListener("beforeprint", () => refreshEventStatuses(currentClock()));
+window.addEventListener("afterprint", () => {
+  printPrepared = false;
+  if (el("print-sheet").dataset.scope !== "all") renderPrint("all");
+});
+window.addEventListener("focus", refreshClock);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) refreshClock();
+});
 window.addEventListener("storage", (event) => {
+  if (event.key === skinKey || event.key === null) applySkin(loadSkin());
   if (event.key !== storageKey && event.key !== null) return;
   events = loadEvents();
   refreshStorageStatus();
@@ -732,8 +1052,9 @@ window.addEventListener("storage", (event) => {
   if (el("search-dialog").open) renderSearch();
 });
 
+applySkin(loadSkin());
 refreshStorageStatus();
-render();
+refreshClock();
 el("offline-preview").hidden = true;
 el("app").hidden = false;
 </script>
