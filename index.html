@@ -100,12 +100,11 @@ button.day-head:hover, button.day-head:focus-visible { background: #e9eee2; }
 .today-mark { font-size: 10px; white-space: nowrap; }
 .today .day-number { background: var(--forest); border-radius: 50%; color: var(--paper) !important; }
 .day-add { margin-left: auto; color: #527162; font: 18px/1 var(--body); }
-.day-event-group { min-width: 0; margin-top: 3px; }
-.day-event-label { display: none; }
-.day-events { display: grid; gap: 4px; min-width: 0; }
+.day-events { display: grid; gap: 4px; min-width: 0; margin-top: 3px; }
 .event-card { width: 100%; text-align: left; display: grid; gap: 2px; min-width: 0; padding: 5px 6px; border: 1px solid transparent; border-left: 3px solid var(--accent); border-radius: 4px; background: var(--tint); }
 button.event-card:hover { border-color: var(--accent); }
 .event-time { color: var(--accent); font-size: 11px; font-weight: 650; overflow-wrap: anywhere; }
+.event-time span { white-space: nowrap; }
 .event-content { font-size: 13px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
 .event-date { color: var(--accent); font-size: 11px; font-weight: 650; }
 .editor-date { color: var(--muted); font-size: 13px; }
@@ -126,6 +125,8 @@ dialog::backdrop { background: #182a24a8; }
 .field > span { font-size: 13px; font-weight: 650; }
 .field input, .field select, .field textarea { width: 100%; min-width: 0; min-height: 42px; padding: 8px 10px; border: 1px solid #bbb6a8; border-radius: 6px; background: #fffefa; }
 .field textarea { min-height: 86px; resize: vertical; }
+.field input[type="time"] { display: block; max-width: 100%; }
+.field input[type="time"]::-webkit-date-and-time-value { text-align: left; }
 .field small, .dialog-hint { color: var(--muted); font-size: 12px; }
 .fields-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
 .form-actions { margin-top: 18px; justify-content: flex-end; }
@@ -145,7 +146,7 @@ dialog::backdrop { background: #182a24a8; }
   .day-cell { padding-inline: 4px; }
 }
 @media screen and (max-width: 660px) {
-  .wrap { width: calc(100% - 24px); }
+  .wrap { width: calc(100% - 16px); }
   .topbar .wrap { min-height: 58px; gap: 7px; }
   .brand { gap: 6px; }
   .brand-mark { width: 25px; height: 25px; }
@@ -168,24 +169,21 @@ dialog::backdrop { background: #182a24a8; }
   .calendar-range { gap: 19px; }
   .month-head { padding-top: 7px; }
   .month-head p { font-size: 12px; }
-  .weekdays span { padding-block: 5px; }
-  .week { grid-auto-flow: row; grid-auto-rows: auto; }
-  .day-cell { display: contents; }
-  .day-head { grid-row: 1; grid-column: var(--column); min-height: 47px; min-width: 0; border-right: 1px solid var(--line); border-radius: 0; flex-direction: column; justify-content: center; gap: 0; padding: 1px; text-align: center; }
-  .day-cell:nth-child(n+6) .day-head { background: #fcf8ed; }
-  .day-cell:last-child .day-head { border-right: 0; }
-  .day-cell.outside .day-head { background: #f3f0e6; }
+  .weekdays span { padding-block: 5px; font-size: 11px; }
+  .day-cell { min-height: 56px; padding: 0 1px 3px; }
+  .day-head { min-height: 44px; min-width: 0; flex-direction: column; justify-content: center; gap: 0; padding: 0; text-align: center; }
+  .day-head:focus-visible, .day-events button:focus-visible { outline-offset: -2px; }
   .day-number { font-size: 20px; }
-  .day-add { margin-left: 0; font-size: 13px; line-height: 12px; }
+  .day-add { margin-left: 0; font-size: 13px; line-height: 11px; }
   .today-mark { display: none; }
-  .day-event-group { grid-column: 1 / -1; display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: start; gap: 7px; margin: 0; padding: 7px 9px; border-top: 1px solid var(--line); background: #faf8f0; }
-  .day-event-label { display: block; color: var(--muted); font-size: 11px; font-weight: 650; padding-top: 5px; white-space: nowrap; }
-  .day-events { gap: 5px; }
-  .event-card { padding: 6px 8px; }
-  .event-time { font-size: 12px; }
-  .event-content { font-size: 14px; }
+  .day-events { gap: 3px; margin-top: 0; }
+  .day-events .event-card { padding: 3px 1px; border-left-width: 2px; border-radius: 3px; }
+  .day-events .event-time { font-size: 10px; line-height: 1.22; font-variant-numeric: tabular-nums; }
+  .day-events .event-time span { display: block; }
+  .day-events .event-content { font-size: 12px; line-height: 1.35; }
   .foot { padding-bottom: 18px; flex-wrap: wrap; gap: 3px 12px; }
   .field input, .field select, .field textarea { font-size: 16px; }
+  .fields-row { grid-template-columns: minmax(0, 1fr); gap: 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; }
@@ -198,15 +196,17 @@ dialog::backdrop { background: #182a24a8; }
   .print-sheet * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .print-sheet > .month { break-after: page; }
   .print-sheet > .month:last-child { break-after: auto; }
-  .print-sheet .month-head { padding-top: 0; padding-bottom: 3mm; margin-bottom: 4mm; }
-  .print-sheet .month-head h2 { font-size: 27pt; }
-  .print-sheet .month-head p { font-size: 10pt; }
+  .print-banner { position: relative; overflow: hidden; display: flex; align-items: center; min-height: 25mm; margin-bottom: 4mm; padding: 3mm 5mm 4mm; border-radius: 1.5mm; color: #faf4df; background: var(--forest); break-after: avoid; }
+  .print-banner-art { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .print-banner-copy { position: relative; }
+  .print-banner h2 { font: 400 30pt/1 var(--serif); letter-spacing: -.055em; }
+  .print-banner p { color: #e1e9d9; font-size: 9pt; margin-bottom: 1mm; }
   .print-sheet .calendar-shell { overflow: visible; border: 0; border-radius: 0; box-shadow: none; }
   .print-sheet .weekdays, .print-sheet .week { gap: 2px; background: #c6cabb; border: 0; border-inline: 2px solid #c6cabb; border-bottom: 2px solid #c6cabb; }
   .print-sheet .weekdays { border-top: 2px solid #c6cabb; break-after: avoid; }
   .print-sheet .weekdays span { background: #edeadf; padding-block: 1mm; font-size: 9pt; }
   .print-sheet .week { break-inside: avoid; }
-  .print-sheet .day-cell { border: 0; min-height: calc(138mm / var(--weeks)); padding: 1mm 1.4mm 1.5mm; }
+  .print-sheet .day-cell { border: 0; min-height: calc(131mm / var(--weeks)); padding: 1mm 1.4mm 1.5mm; }
   .print-sheet .day-head { min-height: 5mm; padding: 0; }
   .print-sheet .day-number { height: auto; min-width: 0; font-size: 14pt; }
   .print-sheet .day-cell:not(.outside):nth-child(-n+5) { background: white; }
@@ -342,10 +342,6 @@ function timePeriod(start) {
   return start < "12:00" ? "morning" : "afternoon";
 }
 
-function timeLabel({ start, end }) {
-  return start && end ? start + "–" + end : start;
-}
-
 function longDate(key) {
   const date = readDate(key);
   return date.getFullYear() + "年" + (date.getMonth() + 1) + "月" + date.getDate() + "日 · 周" + weekday(date);
@@ -368,6 +364,7 @@ function normalizeEvents(records) {
 
 const snapshot = JSON.parse(el("snapshot").textContent);
 const storageKey = "quarter-planner.2026-12." + snapshot.id;
+const printBannerArt = createPrintBannerArt();
 let storageAvailable = true;
 let events = loadEvents();
 let editorDate = "";
@@ -439,20 +436,75 @@ function eventCard(event, { interactive = true, showDate = false } = {}) {
     card.dataset.eventId = event.id;
   }
   if (showDate) card.append(make("span", "event-date", longDate(event.date)));
-  if (event.start) card.append(make("span", "event-time", timeLabel(event)));
+  if (event.start) {
+    const time = make("span", "event-time");
+    time.append(make("span", "", event.start));
+    if (event.end) time.append(make("span", "", "–" + event.end));
+    card.append(time);
+  }
   card.append(make("span", "event-content", event.content));
   return card;
 }
 
+function createPrintBannerArt() {
+  const canvas = make("canvas");
+  canvas.width = 1750;
+  canvas.height = 160;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+
+  ctx.fillStyle = "#193a32";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = "#668474";
+  for (const angle of [-.34, .34]) {
+    ctx.beginPath();
+    ctx.ellipse(1325, 79, 320, 102, angle, 0, 2 * Math.PI);
+    ctx.stroke();
+  }
+  ctx.beginPath();
+  ctx.moveTo(950, 79);
+  ctx.lineTo(1700, 79);
+  ctx.moveTo(1325, 70);
+  ctx.lineTo(1325, 88);
+  ctx.stroke();
+  for (const [x, color] of [[1008, "#db9e71"], [1642, "#c7d6bf"]]) {
+    ctx.beginPath();
+    ctx.arc(x, 79, 4.5, 0, 2 * Math.PI);
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+  ctx.fillStyle = "#b96b46";
+  ctx.fillRect(0, 156, canvas.width, 4);
+
+  // A foreground image preserves the artwork when printing without CSS backgrounds.
+  const art = make("img", "print-banner-art");
+  art.alt = "";
+  art.decoding = "sync";
+  art.src = canvas.toDataURL("image/png");
+  return art;
+}
+
+function monthHeading(month, printing) {
+  const title = make("h2", "", month.name);
+  title.lang = "en";
+  if (!printing) {
+    const head = make("header", "month-head");
+    head.append(title, make("p", "", monthLabel(month)));
+    return head;
+  }
+  const banner = make("header", "print-banner");
+  const copy = make("div", "print-banner-copy");
+  copy.append(make("p", "", "三月手账 · " + monthLabel(month)), title);
+  if (printBannerArt) banner.append(printBannerArt.cloneNode());
+  banner.append(copy);
+  return banner;
+}
+
 function renderMonth(month, byDate, { printing = false, today = "" } = {}) {
   const key = monthKey(month);
-  const label = monthLabel(month);
   const section = make("section", "month");
-  const title = make("h2", "", month.name);
-  const head = make("header", "month-head");
-  title.lang = "en";
-  section.setAttribute("aria-label", label);
-  head.append(title, make("p", "", label));
+  section.setAttribute("aria-label", monthLabel(month));
   const shell = make("div", "calendar-shell");
   const weekdaysRow = make("div", "weekdays");
   weekdaysRow.setAttribute("aria-hidden", "true");
@@ -463,13 +515,12 @@ function renderMonth(month, byDate, { printing = false, today = "" } = {}) {
 
   for (let index = 0; index < days.length; index += 7) {
     const week = make("div", "week");
-    for (const [column, date] of days.slice(index, index + 7).entries()) {
+    for (const date of days.slice(index, index + 7)) {
       const dateId = dateKey(date);
       const outside = !dateId.startsWith(key + "-");
       const cell = make("div", outside ? "day-cell outside" : "day-cell");
       const isToday = !printing && !outside && dateId === today;
       cell.classList.toggle("today", isToday);
-      cell.style.setProperty("--column", column + 1);
 
       const canAdd = !outside && !printing;
       const dayHead = make(canAdd ? "button" : "div", "day-head");
@@ -490,19 +541,17 @@ function renderMonth(month, byDate, { printing = false, today = "" } = {}) {
 
       const entries = outside ? [] : byDate.get(dateId) || [];
       if (entries.length) {
-        const group = make("div", "day-event-group");
         const list = make("div", "day-events");
-        const groupLabel = make("span", "day-event-label", date.getDate() + "日 · " + weekday(date));
-        group.setAttribute("aria-label", longDate(dateId) + "的日程");
+        list.setAttribute("role", "group");
+        list.setAttribute("aria-label", longDate(dateId) + "的日程");
         list.append(...entries.map((entry) => eventCard(entry, { interactive: !printing })));
-        group.append(groupLabel, list);
-        cell.append(group);
+        cell.append(list);
       }
       week.append(cell);
     }
     shell.append(week);
   }
-  section.append(head, shell);
+  section.append(monthHeading(month, printing), shell);
   return section;
 }
 
