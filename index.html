@@ -113,6 +113,11 @@ h1, h2, h3, p { margin: 0; }
 .button.flat { background: transparent; border-color: transparent; }
 .button.flat:hover { background: var(--hover); }
 .button.danger { color: #983820; }
+.pdf-actions { display: inline-flex; }
+.pdf-actions > .button:first-child { border-start-end-radius: 0; border-end-end-radius: 0; }
+.pdf-actions > .pdf-scope { width: 28px; padding-inline: 0; border-inline-start: 0; border-start-start-radius: 0; border-end-start-radius: 0; }
+.pdf-scope::before { content: ""; width: 7px; height: 7px; border-right: 1.5px solid; border-bottom: 1.5px solid; transform: translateY(-2px) rotate(45deg); }
+.pdf-actions > .button:focus-visible { position: relative; z-index: 1; outline-offset: -3px; }
 .masthead { overflow: hidden; background: var(--cover); color: var(--cover-ink); border-bottom: 3px solid var(--cover-rule); }
 .masthead .wrap { min-height: 217px; position: relative; display: flex; align-items: center; justify-content: space-between; gap: 32px; }
 .masthead-copy { padding-block: 25px 28px; position: relative; z-index: 1; }
@@ -221,7 +226,6 @@ dialog::backdrop { background: #182a24a8; }
 .field textarea { min-height: 86px; resize: vertical; }
 .field input[type="time"] { display: block; min-inline-size: 0; max-inline-size: 100%; -webkit-appearance: none; appearance: none; }
 .field input[type="time"]::-webkit-date-and-time-value { margin: 0; text-align: left; }
-.dialog-hint { color: var(--muted); font-size: 12px; }
 .fields-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
 .content-field { min-inline-size: 0; border: 1px solid var(--line); border-radius: var(--control-radius); background: #fffefa; }
 .content-field:has(textarea:focus) { outline: 2px solid var(--rust); outline-offset: 2px; }
@@ -265,10 +269,11 @@ dialog::backdrop { background: #182a24a8; }
   .brand-mark::before, .brand-mark::after { inset: 2px 7px; }
   .brand-name { font-size: 14px; letter-spacing: .015em; }
   .actions { gap: 4px; }
-  .actions .button { min-height: 42px; padding: 6px 8px; font-size: 12px; }
+  .actions .button { min-height: 42px; padding: 6px; font-size: 12px; }
   .actions .icon-label { display: none; }
-  .actions .button:first-child { width: 42px; }
-  .actions .button:not(:first-child) .icon { display: none; }
+  .actions > .button:first-child { width: 34px; }
+  .actions .button:not(#search-open) .icon { display: none; }
+  .pdf-actions > .pdf-scope { width: 24px; }
   .masthead .wrap { min-height: 139px; }
   .masthead-copy { padding-block: 19px; }
   .masthead h1 { font-size: clamp(43px, 11vw, 64px); margin: 5px 0 9px -2px; }
@@ -301,6 +306,10 @@ dialog::backdrop { background: #182a24a8; }
   .field input[type="time"]::-webkit-datetime-edit { min-width: 0; padding: 0; }
   .field input[type="time"]::-webkit-calendar-picker-indicator { padding: 0; margin-inline-start: 2px; }
   .fields-row { gap: 10px; }
+}
+@media screen and (max-width: 360px) {
+  .skin-option { padding-inline: 3px; }
+  .actions { gap: 3px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; }
@@ -365,7 +374,10 @@ dialog::backdrop { background: #182a24a8; }
       </div>
       <div class="actions" aria-label="日程工具">
         <button class="button flat" id="search-open" type="button" aria-label="搜索日程" title="搜索日程（Ctrl / ⌘ + K）"><span class="icon search" aria-hidden="true"></span><span class="icon-label">搜索</span></button>
-        <button class="button" id="print-open" type="button"><span class="icon file" aria-hidden="true"></span>导出 PDF</button>
+        <div class="pdf-actions" role="group" aria-label="PDF 下载">
+          <button class="button" id="print-open" type="button"><span class="icon file" aria-hidden="true"></span>导出 PDF</button>
+          <button class="button pdf-scope" id="print-range" type="button" aria-label="选择 PDF 导出月份" aria-haspopup="dialog" title="选择 PDF 导出月份"></button>
+        </div>
         <button class="button" id="share" type="button"><span class="icon copy" aria-hidden="true"></span>分享副本</button>
       </div>
     </div>
@@ -433,9 +445,8 @@ dialog::backdrop { background: #182a24a8; }
         <option value="2027-01">2027年1月</option>
         <option value="2027-02">2027年2月</option>
       </select>
-      <small class="dialog-hint">导出为一张连续长页。在打印窗口选择「另存为 PDF」。</small>
     </label>
-    <div class="form-actions"><button class="button primary" type="submit">打开打印窗口</button></div>
+    <div class="form-actions"><button class="button primary" type="submit">下载 PDF</button></div>
   </form>
 </dialog>
 
@@ -548,7 +559,6 @@ let editingId = null;
 let toastTimer;
 let clockTimer;
 let renderedDate = "";
-let printPrepared = false;
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
 function loadSkin() {
@@ -573,7 +583,7 @@ function applySkin(skin) {
     if (skin === "peach") drawPeachIllustration(el("peach-illustration"));
     printBannerArt.set(skin, createPrintBannerArt(skin, cover, styles.getPropertyValue("--cover-rule").trim()));
   }
-  if (renderedDate && !printPrepared) renderPrint("all");
+  if (renderedDate) renderPrint("all");
 }
 
 el("skins").addEventListener("click", (event) => {
@@ -937,7 +947,7 @@ function render(clock = currentClock()) {
   const byDate = groupEvents(events);
   el("schedule-count").textContent = events.length + " 项日程";
   el("calendar-range").replaceChildren(...months.map((month) => renderMonth(month, byDate, { clock })));
-  if (!printPrepared) renderPrint("all", clock, byDate);
+  renderPrint("all", clock, byDate);
 }
 
 function refreshEventStatuses(clock) {
@@ -980,7 +990,7 @@ function saveNoteOrder(month, noteId, anchorId, after) {
   const positions = new Map(ordered.map((note, index) => [note.id, index]));
   monthNotes = latest.map((note) => note.month === month ? { ...note, position: positions.get(note.id) } : note);
   saveRecords(notesKey, monthNotes);
-  if (!printPrepared) renderPrint("all");
+  renderPrint("all");
   notify(storageAvailable ? "月备注顺序已保存" : "顺序已调整，请下载副本保留");
   return true;
 }
@@ -1332,6 +1342,17 @@ function staticList() {
   return list;
 }
 
+function downloadFile(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const link = make("a");
+  link.href = url;
+  link.download = filename;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
 el("share").addEventListener("click", () => {
   const copy = document.documentElement.cloneNode(true);
   const skin = document.documentElement.dataset.skin;
@@ -1346,14 +1367,8 @@ el("share").addEventListener("click", () => {
   copy.querySelector("#app").hidden = true;
   copy.querySelector("#offline-preview").hidden = false;
   copy.querySelector("#offline-events").replaceChildren(staticList());
-  const url = URL.createObjectURL(new Blob(["<!doctype html>\n", copy.outerHTML], { type: "text/html;charset=utf-8" }));
-  const link = make("a");
-  link.href = url;
-  link.download = "工作日历_分享副本_" + dateKey(new Date()) + ".html";
-  document.body.append(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  const html = new Blob(["<!doctype html>\n", copy.outerHTML], { type: "text/html;charset=utf-8" });
+  downloadFile(html, "工作日历_分享副本_" + dateKey(new Date()) + ".html");
   notify("分享副本已生成，可发送下载的 HTML 文件");
 });
 
@@ -1370,20 +1385,207 @@ function renderPrint(scope, clock = currentClock(), byDate = groupEvents(events)
   el("print-page-size").textContent = "@page { size: 297mm " + pageHeight + "px; }";
 }
 
-el("print-open").addEventListener("click", () => el("print-dialog").showModal());
+function pdfBoxPath(ctx, box, style) {
+  const radii = [style.borderTopLeftRadius, style.borderTopRightRadius, style.borderBottomRightRadius, style.borderBottomLeftRadius]
+    .map((radius) => {
+      const [horizontal, vertical = horizontal] = radius.split(" ");
+      const pixels = (value, edge) => value.endsWith("%") ? parseFloat(value) * edge / 100 : parseFloat(value) || 0;
+      return { x: pixels(horizontal, box.width), y: pixels(vertical, box.height) };
+    });
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(box.left, box.top, box.width, box.height, radii);
+  else ctx.rect(box.left, box.top, box.width, box.height);
+}
+
+function paintPdfBox(ctx, box, style) {
+  const borders = [style.borderTopWidth, style.borderRightWidth, style.borderBottomWidth, style.borderLeftWidth].map(parseFloat);
+  const hasBackground = style.backgroundColor !== "rgba(0, 0, 0, 0)" && style.backgroundColor !== "transparent";
+  if (!hasBackground && !borders.some(Boolean)) return;
+
+  ctx.save();
+  pdfBoxPath(ctx, box, style);
+  ctx.clip();
+  if (hasBackground) {
+    ctx.fillStyle = style.backgroundColor;
+    ctx.fillRect(box.left, box.top, box.width, box.height);
+  }
+  const [top, right, bottom, left] = borders;
+  const sides = [
+    [top, style.borderTopColor, box.left, box.top, box.width, top],
+    [right, style.borderRightColor, box.right - right, box.top, right, box.height],
+    [bottom, style.borderBottomColor, box.left, box.bottom - bottom, box.width, bottom],
+    [left, style.borderLeftColor, box.left, box.top, left, box.height]
+  ];
+  for (const [width, color, x, y, w, h] of sides) {
+    if (!width) continue;
+    ctx.fillStyle = color;
+    ctx.fillRect(x, y, w, h);
+  }
+  ctx.restore();
+}
+
+function paintPdfText(ctx, node, style, range, segmenter) {
+  const text = node.data;
+  if (!text.trim()) return;
+  ctx.font = [style.fontStyle, style.fontWeight, style.fontSize, style.fontFamily].join(" ");
+  ctx.fillStyle = style.color;
+  ctx.direction = style.direction;
+  if ("letterSpacing" in ctx) ctx.letterSpacing = style.letterSpacing === "normal" ? "0px" : style.letterSpacing;
+
+  function paintLine(value, rect) {
+    if (!rect.width || !value.trim()) return;
+    const metrics = ctx.measureText(value);
+    const ascent = metrics.fontBoundingBoxAscent ?? parseFloat(style.fontSize) * .8;
+    const descent = metrics.fontBoundingBoxDescent ?? parseFloat(style.fontSize) * .2;
+    const baseline = rect.top + (rect.height + ascent - descent) / 2;
+    ctx.fillText(value, rect.left, baseline, rect.width + .5);
+  }
+
+  range.selectNodeContents(node);
+  const rects = range.getClientRects();
+  if (rects.length === 1) {
+    paintLine(text, rects[0]);
+    return;
+  }
+
+  // The browser has already wrapped this text. Recover each visual line by its measured position.
+  let lineStart = 0;
+  let lineTop;
+  let offset = 0;
+  const units = segmenter ? Array.from(segmenter.segment(text), ({ segment }) => segment) : [...text];
+  const flushLine = (end) => {
+    if (end <= lineStart) return;
+    range.setStart(node, lineStart);
+    range.setEnd(node, end);
+    paintLine(text.slice(lineStart, end), range.getBoundingClientRect());
+  };
+  for (const unit of units) {
+    const end = offset + unit.length;
+    if (unit === "\n") {
+      flushLine(offset);
+      lineStart = end;
+      lineTop = undefined;
+    } else {
+      range.setStart(node, offset);
+      range.setEnd(node, end);
+      const rect = range.getBoundingClientRect();
+      if (rect.width && lineTop !== undefined && Math.abs(rect.top - lineTop) > .5) {
+        flushLine(offset);
+        lineStart = offset;
+      }
+      if (rect.width) lineTop = rect.top;
+    }
+    offset = end;
+  }
+  flushLine(offset);
+}
+
+function paintPdfLayout(ctx, element, range, segmenter) {
+  if (element.hidden || element.classList.contains("sr-only")) return;
+  const style = getComputedStyle(element);
+  if (style.display === "none") return;
+  const box = element.getBoundingClientRect();
+  paintPdfBox(ctx, box, style);
+  if (element.tagName === "CANVAS") {
+    ctx.drawImage(element, box.left, box.top, box.width, box.height);
+    return;
+  }
+
+  const clipsChildren = style.overflow === "hidden";
+  if (clipsChildren) {
+    ctx.save();
+    pdfBoxPath(ctx, box, style);
+    ctx.clip();
+  }
+  for (const child of element.childNodes) {
+    if (child.nodeType === Node.TEXT_NODE) paintPdfText(ctx, child, style, range, segmenter);
+    else if (child.nodeType === Node.ELEMENT_NODE) paintPdfLayout(ctx, child, range, segmenter);
+  }
+  if (clipsChildren) ctx.restore();
+}
+
+function makeCalendarPdf(canvas, width, height, title) {
+  // A single image of the continuous layout keeps the skin and browser fonts available offline.
+  const data = canvas.toDataURL("image/jpeg", .96);
+  if (!data.startsWith("data:image/jpeg;base64,")) throw new Error("Canvas PDF image is unavailable");
+  const jpeg = Uint8Array.from(atob(data.slice(data.indexOf(",") + 1)), (byte) => byte.charCodeAt(0));
+  const pageScale = Math.min(.75, 14400 / Math.max(width, height));
+  const pageWidth = (width * pageScale).toFixed(2);
+  const pageHeight = (height * pageScale).toFixed(2);
+  const drawing = "q\n" + pageWidth + " 0 0 " + pageHeight + " 0 0 cm\n/Calendar Do\nQ\n";
+  const titleHex = "FEFF" + Array.from({ length: title.length }, (_, i) => title.charCodeAt(i).toString(16).padStart(4, "0")).join("");
+  const encoder = new TextEncoder();
+  const parts = [];
+  const offsets = [0];
+  let length = 0;
+  function write(value) {
+    const bytes = typeof value === "string" ? encoder.encode(value) : value;
+    parts.push(bytes);
+    length += bytes.length;
+  }
+  function object(...contents) {
+    const id = offsets.length;
+    offsets.push(length);
+    write(id + " 0 obj\n");
+    for (const value of contents) write(value);
+    write("\nendobj\n");
+  }
+  write("%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n");
+  object("<< /Type /Catalog /Pages 2 0 R >>");
+  object("<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
+  object("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + pageWidth + " " + pageHeight + "] /Resources << /XObject << /Calendar 4 0 R >> >> /Contents 5 0 R >>");
+  object("<< /Type /XObject /Subtype /Image /Width " + canvas.width + " /Height " + canvas.height + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + jpeg.length + " >>\nstream\n", jpeg, "\nendstream");
+  object("<< /Length " + drawing.length + " >>\nstream\n", drawing, "endstream");
+  object("<< /Title <" + titleHex + "> >>");
+  const xref = length;
+  write("xref\n0 " + offsets.length + "\n0000000000 65535 f \n");
+  for (const offset of offsets.slice(1)) write(String(offset).padStart(10, "0") + " 00000 n \n");
+  write("trailer\n<< /Size " + offsets.length + " /Root 1 0 R /Info 6 0 R >>\nstartxref\n" + xref + "\n%%EOF\n");
+  // The .pdf suffix identifies the file. A binary download avoids an inline PDF preview on mobile browsers.
+  return new Blob(parts, { type: "application/octet-stream" });
+}
+
+function downloadCalendarPdf(scope) {
+  const sheet = el("print-sheet");
+  const canvas = make("canvas");
+  try {
+    renderPrint(scope);
+    sheet.classList.add("measuring");
+    const { width, height } = sheet.getBoundingClientRect();
+    if (!width || !height) throw new Error("Calendar PDF layout is empty");
+    const scale = Math.min(1.75, 4096 / Math.max(width, height), Math.sqrt(12000000 / (width * height)));
+    canvas.width = Math.max(1, Math.floor(width * scale));
+    canvas.height = Math.max(1, Math.floor(height * scale));
+    const ctx = canvas.getContext("2d", { alpha: false });
+    if (!ctx) throw new Error("Calendar PDF canvas is unavailable");
+    ctx.scale(canvas.width / width, canvas.height / height);
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, width, height);
+    const segmenter = typeof Intl.Segmenter === "function" ? new Intl.Segmenter(undefined, { granularity: "grapheme" }) : null;
+    paintPdfLayout(ctx, sheet, document.createRange(), segmenter);
+    const month = monthsByKey.get(scope);
+    const title = "工作日历" + (month ? "_" + monthLabel(month) : "");
+    downloadFile(makeCalendarPdf(canvas, width, height, title), title + ".pdf");
+    notify("PDF 已生成，已发起下载");
+  } catch (error) {
+    console.error(error);
+    notify("PDF 导出未完成，请重试");
+  } finally {
+    canvas.width = canvas.height = 0;
+    sheet.classList.remove("measuring");
+    if (scope !== "all") renderPrint("all");
+  }
+}
+
+el("print-open").addEventListener("click", () => downloadCalendarPdf("all"));
+el("print-range").addEventListener("click", () => el("print-dialog").showModal());
 el("print-form").addEventListener("submit", (event) => {
   event.preventDefault();
   el("print-dialog").close();
-  renderPrint(el("print-scope").value);
-  printPrepared = true;
-  window.print();
+  downloadCalendarPdf(el("print-scope").value);
 });
 // Keep the artwork in place while print layout starts, including browser-menu printing.
 window.addEventListener("beforeprint", () => refreshEventStatuses(currentClock()));
-window.addEventListener("afterprint", () => {
-  printPrepared = false;
-  if (el("print-sheet").dataset.scope !== "all") renderPrint("all");
-});
 window.addEventListener("focus", refreshClock);
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) refreshClock();
