@@ -23,6 +23,8 @@
   --weekend: #fcf8ed;
   --outside: #ececeb;
   --hover: #e9eee2;
+  --schedule-saturation: 38%;
+  --schedule-lightness: 91%;
   --surface-radius: 8px;
   --control-radius: 6px;
   --serif: Georgia, "Songti SC", SimSun, serif;
@@ -45,6 +47,8 @@
   --band: #e6edf7;
   --weekend: #f1f4fa;
   --hover: #e6eefc;
+  --schedule-saturation: 52%;
+  --schedule-lightness: 92%;
   --surface-radius: 5px;
   --control-radius: 5px;
   --display: Aptos, "Segoe UI", var(--body);
@@ -65,6 +69,8 @@
   --band: #f9eadb;
   --weekend: #fff4e3;
   --hover: #f8e8dc;
+  --schedule-saturation: 63%;
+  --schedule-lightness: 92%;
   --surface-radius: 16px;
   --control-radius: 14px;
   --display: "Trebuchet MS", var(--body);
@@ -152,9 +158,16 @@ h1, h2, h3, p { margin: 0; }
   position: absolute; inset: auto 0 0 auto; height: 100%; width: auto;
 }
 
-[data-period="morning"] { --edge: #3468ac; --event-ink: #234d87; --tint: #e0eeff; --event-border: #d0dff1; }
-[data-period="afternoon"] { --edge: #78569d; --event-ink: #624082; --tint: #ede3f7; --event-border: #dfd1ed; }
-[data-period="untimed"], .month-note { --edge: #a0aca8; --event-ink: #4c5853; --tint: #fff; --event-border: #d8dedb; }
+.schedule-card {
+  --schedule-hue: var(--pine-hue);
+  --edge: hsl(var(--schedule-hue) var(--schedule-saturation) 44%);
+  --event-ink: hsl(var(--schedule-hue) 43% 25%);
+  --tint: hsl(var(--schedule-hue) var(--schedule-saturation) calc(var(--schedule-lightness) - var(--schedule-shade)));
+  --event-border: hsl(var(--schedule-hue) var(--schedule-saturation) calc(var(--schedule-lightness) - var(--schedule-shade) - 5%));
+}
+[data-skin="office"] .schedule-card { --schedule-hue: var(--office-hue); }
+[data-skin="peach"] .schedule-card { --schedule-hue: var(--peach-hue); }
+.month-note { --edge: #a0aca8; --event-ink: #4c5853; --tint: #fff; --event-border: #d8dedb; }
 .important { --edge: #cf3551; --event-ink: #8d283d; --tint: #ffe0e5; --event-border: #f4c9d1; }
 .expired { --edge: #8c9690; --event-ink: #505a54; --tint: #eceeed; --event-border: #dce0dd; }
 .calendar-range { display: grid; gap: 30px; margin-block-start: 16px; }
@@ -167,10 +180,13 @@ h1, h2, h3, p { margin: 0; }
 .month-note-add::before { content: ""; width: 12px; height: 12px; background: linear-gradient(currentColor, currentColor) center / 12px 2px no-repeat, linear-gradient(currentColor, currentColor) center / 2px 12px no-repeat; }
 .month-notes { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin-bottom: 10px; }
 .month-notes[data-note-month] { position: relative; }
-.month-notes[data-note-month] .month-note { cursor: grab; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.month-notes[data-note-month] .month-note, .day-events button.schedule-card { cursor: grab; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .month-notes .month-note.drag-placeholder { background: var(--band); border-color: var(--line); cursor: grabbing; }
 .drag-placeholder .event-content { visibility: hidden; }
-#calendar-range > .month-note-floating { position: fixed; z-index: 5; top: 0; left: 0; pointer-events: none; box-shadow: 0 7px 20px #151d3040, 0 2px 5px #151d3026; will-change: transform; }
+.drag-drop-pending { visibility: hidden; }
+#calendar-range > .calendar-drag-float { position: fixed; z-index: 5; top: 0; left: 0; margin: 0; pointer-events: none; border-radius: calc(var(--surface-radius) * .5); box-shadow: 0 7px 20px #151d3040, 0 2px 5px #151d3026; will-change: transform; }
+.calendar-drag-float > .event-card { height: 100%; }
+.event-copy-hint { position: fixed; z-index: 6; bottom: max(18px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); padding: 7px 13px; color: var(--paper); background: var(--forest); border-radius: var(--control-radius); box-shadow: 0 3px 14px #19282032; white-space: nowrap; pointer-events: none; font-size: 12px; }
 .calendar-shell { border: 1px solid var(--line); border-radius: var(--surface-radius); overflow: hidden; background: var(--paper); box-shadow: 0 2px 4px #433b2010; }
 .weekdays, .week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
 .weekdays { background: var(--band); }
@@ -181,6 +197,7 @@ h1, h2, h3, p { margin: 0; }
 .day-cell:last-child { border-right: 0; }
 .day-cell:nth-child(n+6) { background: var(--weekend); }
 .day-cell.outside { background: var(--outside); }
+.day-cell.copy-target { position: relative; z-index: 1; background: var(--hover); outline: 2px solid var(--forest); outline-offset: -2px; }
 .day-head { display: flex; width: 100%; min-height: 34px; align-items: center; gap: 5px; border: 0; border-radius: 4px; background: none; padding: 0 3px; text-align: left; }
 button.day-head:hover, button.day-head:focus-visible { background: var(--hover); }
 .day-number { display: inline-grid; place-items: center; min-width: 25px; height: 25px; font: var(--display-weight) 23px/1 var(--display); font-variant-numeric: lining-nums tabular-nums; }
@@ -399,7 +416,7 @@ dialog::backdrop { background: #182a24a8; }
     <footer class="foot">
       <span class="status" id="storage-status" role="status">仅保存在此浏览器</span>
       <!-- 网页内容每次更新时，版本号末位加 1。发布时沿用已确认的离线版本号。 -->
-      <span class="app-version" id="app-version">v1.0.0</span>
+      <span class="app-version" id="app-version">v1.0.1</span>
     </footer>
   </main>
 </div>
@@ -553,12 +570,19 @@ const skinKey = storageKey + ".skin";
 const skinOptions = [...el("skins").querySelectorAll("[data-skin-option]")];
 const availableSkins = new Set(skinOptions.map((button) => button.dataset.skinOption));
 const printBannerArt = new Map();
+const scheduleHues = {
+  pine: [147, 40, 207, 274, 16, 176, 324, 65, 227, 98, 192, 300],
+  office: [171, 37, 216, 266, 23, 190, 321, 60, 236, 121, 201, 293],
+  peach: [153, 45, 206, 275, 21, 178, 322, 66, 233, 108, 194, 299]
+};
+const schedulePaletteSize = scheduleHues.pine.length;
 let storageAvailable = true;
 let events = loadEvents();
+let scheduleColorSlots = new Map();
 let monthNotes = loadNotes();
-let noteDrag = null;
-let settlingNote = null;
-let ignoreNoteReleaseClick = false;
+let calendarDrag = null;
+let settlingDrag = null;
+let ignoreDragReleaseClick = false;
 let editorTarget;
 let editingId = null;
 let toastTimer;
@@ -657,6 +681,24 @@ function groupEvents(source) {
   return groups;
 }
 
+function assignScheduleColors(source) {
+  const slots = new Map();
+  const used = new Set();
+  for (const { content } of source) {
+    if (slots.has(content)) continue;
+    let hash = 2166136261;
+    for (const character of content) hash = Math.imul(hash ^ character.codePointAt(0), 16777619);
+    const preferred = (hash >>> 0) % schedulePaletteSize;
+    let slot = preferred;
+    for (let offset = 1; used.has(slot); offset++) {
+      slot = Math.floor(offset / schedulePaletteSize) * schedulePaletteSize + (preferred + offset) % schedulePaletteSize;
+    }
+    slots.set(content, slot);
+    used.add(slot);
+  }
+  return slots;
+}
+
 function monthDays({ year, number }) {
   const first = new Date(year, number - 1, 1, 12);
   const offset = (first.getDay() + 6) % 7;
@@ -672,8 +714,14 @@ function markExpired(card, expired) {
 }
 
 function eventCard(event, { interactive = true, showDate = false, clock = currentClock() } = {}) {
-  const card = make(interactive ? "button" : "div", "event-card");
-  card.dataset.period = timePeriod(event.start);
+  const card = make(interactive ? "button" : "div", "event-card schedule-card");
+  const slot = scheduleColorSlots.get(event.content) ?? 0;
+  const swatch = slot % schedulePaletteSize;
+  const shade = Math.floor(slot / schedulePaletteSize);
+  for (const [skin, hues] of Object.entries(scheduleHues)) {
+    card.style.setProperty("--" + skin + "-hue", (hues[swatch] + shade * 17) % 360);
+  }
+  card.style.setProperty("--schedule-shade", (shade ? 4 * shade / (shade + 3) : 0) + "%");
   card.dataset.eventId = event.id;
   card.classList.toggle("important", event.important);
   markExpired(card, eventExpired(event, clock));
@@ -898,6 +946,7 @@ function renderMonth(month, byDate, { printing = false, clock }) {
       }
       const isToday = !printing && dateId === clock.date;
       cell.classList.toggle("today", isToday);
+      if (!printing) cell.dataset.copyDate = dateId;
 
       const dayHead = make(printing ? "div" : "button", "day-head");
       const number = make("span", "day-number");
@@ -946,9 +995,10 @@ function renderMonth(month, byDate, { printing = false, clock }) {
 }
 
 function render(clock = currentClock()) {
-  stopNoteDrag();
-  clearSettlingNote();
+  stopCalendarDrag();
+  clearSettlingDrag();
   renderedDate = clock.date;
+  scheduleColorSlots = assignScheduleColors(events);
   const byDate = groupEvents(events);
   el("schedule-count").textContent = events.length + " 项日程";
   el("calendar-range").replaceChildren(...months.map((month) => renderMonth(month, byDate, { clock })));
@@ -1014,13 +1064,25 @@ function moveNotePlaceholder(drag, next) {
   }) : [];
 }
 
-function noteDragTransform(left, top, angle = 0) {
+function dragTransform(left, top, angle = 0) {
   return "translate3d(" + left + "px," + top + "px,0) rotate(" + angle + "deg)";
 }
 
-function positionDraggedNote(drag) {
+function positionCalendarDrag(drag) {
   const movingTop = drag.clientY - drag.grabY;
-  drag.floating.style.transform = noteDragTransform(drag.clientX - drag.grabX, movingTop, drag.angle);
+  drag.floating.style.transform = dragTransform(drag.clientX - drag.grabX, movingTop, drag.angle);
+  if (drag.sourceDate) {
+    if (!drag.hasMoved) return;
+    const cell = document.elementFromPoint(drag.clientX, drag.clientY)?.closest("[data-copy-date]");
+    const target = cell && cell.dataset.copyDate !== drag.sourceDate ? cell : null;
+    if (target === drag.targetDay) return;
+    drag.targetDay?.classList.remove("copy-target");
+    drag.targetDay = target;
+    target?.classList.add("copy-target");
+    drag.hint.textContent = target ? "松手复制到 " + longDate(target.dataset.copyDate).split(" · ")[0] : "拖到其他日期复制";
+    return;
+  }
+
   const movingCenter = movingTop + drag.height / 2;
   const listTop = drag.list.getBoundingClientRect().top;
   const next = [...drag.list.children].find((card) => {
@@ -1030,99 +1092,144 @@ function positionDraggedNote(drag) {
   moveNotePlaceholder(drag, next);
 }
 
-function scrollDraggedNote(drag) {
-  const top = document.querySelector(".topbar").getBoundingClientRect().bottom + 42;
-  const bottom = window.innerHeight - 42;
-  const { clientY } = drag;
-  const bounds = drag.list.getBoundingClientRect();
+function scrollCalendarDrag(drag) {
   let delta = 0;
-  if (clientY < top && bounds.top < top) delta = -Math.min(16, (top - clientY) / 3);
-  if (clientY > bottom && bounds.bottom > bottom) delta = Math.min(16, (clientY - bottom) / 3);
+  if (drag.hasMoved) {
+    const top = document.querySelector(".topbar").getBoundingClientRect().bottom + 42;
+    const bottom = window.innerHeight - 42;
+    const { clientY } = drag;
+    const bounds = drag.list.getBoundingClientRect();
+    if (clientY < top && bounds.top < top) delta = -Math.min(16, (top - clientY) / 3);
+    if (clientY > bottom && bounds.bottom > bottom) delta = Math.min(16, (clientY - bottom) / 3);
+  }
   if (delta) window.scrollBy(0, delta);
   if (delta || drag.moved) {
-    positionDraggedNote(drag);
+    positionCalendarDrag(drag);
     drag.moved = false;
   }
-  drag.scrollFrame = requestAnimationFrame(() => scrollDraggedNote(drag));
+  drag.scrollFrame = requestAnimationFrame(() => scrollCalendarDrag(drag));
 }
 
-function liftMonthNote(drag) {
+function liftCalendarCard(drag) {
   const bounds = drag.row.getBoundingClientRect();
-  const floating = drag.row.cloneNode(true);
-  floating.classList.add("month-note-floating");
-  floating.removeAttribute("data-note-id");
-  floating.removeAttribute("title");
+  const floating = make("div", drag.sourceDate ? "calendar-drag-float day-events" : "calendar-drag-float");
+  const card = drag.row.cloneNode(true);
+  card.removeAttribute("data-event-id");
+  card.removeAttribute("data-note-id");
+  card.removeAttribute("title");
+  card.tabIndex = -1;
+  floating.append(card);
   floating.setAttribute("aria-hidden", "true");
-  floating.tabIndex = -1;
   floating.style.width = bounds.width + "px";
   floating.style.height = bounds.height + "px";
   drag.grabX = drag.clientX - bounds.left;
   drag.grabY = drag.clientY - bounds.top;
+  drag.pressX = drag.clientX;
+  drag.pressY = drag.clientY;
   drag.height = bounds.height;
   drag.angle = reducedMotion.matches ? 0 : Math.min(2, 480 / bounds.width);
   floating.style.transformOrigin = drag.grabX + "px " + drag.grabY + "px";
-  floating.style.transform = noteDragTransform(bounds.left, bounds.top, drag.angle);
+  floating.style.transform = dragTransform(bounds.left, bounds.top, drag.angle);
   drag.floating = floating;
-  drag.row.classList.add("drag-placeholder");
+  if (drag.sourceDate) {
+    drag.hint = make("div", "event-copy-hint", "拖到其他日期复制");
+    drag.hint.setAttribute("role", "status");
+    calendarRange.append(drag.hint);
+  } else drag.row.classList.add("drag-placeholder");
   calendarRange.append(floating);
   drag.active = true;
-  drag.scrollFrame = requestAnimationFrame(() => scrollDraggedNote(drag));
+  drag.scrollFrame = requestAnimationFrame(() => scrollCalendarDrag(drag));
 }
 
-function startNotePress(target, clientX, clientY, input, id) {
-  ignoreNoteReleaseClick = false;
-  const row = target.closest("[data-note-id]");
-  const list = row?.parentElement;
-  if (!list?.dataset.noteMonth || noteDrag) return;
-  clearSettlingNote();
-  const drag = { row, list, input, id, clientX, clientY, originalNext: row.nextElementSibling, active: false, shifts: [] };
-  noteDrag = drag;
-  drag.holdTimer = setTimeout(() => liftMonthNote(drag), 360);
+function startCalendarPress(target, clientX, clientY, input, id) {
+  ignoreDragReleaseClick = false;
+  const row = target.closest("[data-note-id], [data-event-id]");
+  if (!row || calendarDrag) return;
+  const sourceDate = row.dataset.eventId && row.closest("[data-copy-date]")?.dataset.copyDate;
+  const list = sourceDate ? calendarRange : row.parentElement;
+  if (!sourceDate && !list.dataset.noteMonth) return;
+  clearSettlingDrag();
+  const drag = { row, list, sourceDate, input, id, clientX, clientY, originalNext: row.nextElementSibling, active: false, shifts: [] };
+  calendarDrag = drag;
+  drag.holdTimer = setTimeout(() => liftCalendarCard(drag), 360);
 }
 
-function moveNotePress(clientX, clientY) {
-  const drag = noteDrag;
+function moveCalendarPress(clientX, clientY) {
+  const drag = calendarDrag;
   if (!drag.active) {
-    if (Math.hypot(clientX - drag.clientX, clientY - drag.clientY) > 8) stopNoteDrag();
+    if (Math.hypot(clientX - drag.clientX, clientY - drag.clientY) > 8) stopCalendarDrag();
     return;
   }
   drag.clientX = clientX;
   drag.clientY = clientY;
+  if (Math.hypot(clientX - drag.pressX, clientY - drag.pressY) > 4) drag.hasMoved = true;
   drag.moved = true;
 }
 
-function clearSettlingNote() {
-  if (!settlingNote) return;
-  settlingNote.row.classList.remove("drag-placeholder");
-  settlingNote.floating.remove();
-  settlingNote = null;
+function clearSettlingDrag() {
+  if (!settlingDrag) return;
+  settlingDrag.destination.classList.remove("drag-placeholder", "drag-drop-pending");
+  settlingDrag.floating.remove();
+  settlingDrag = null;
 }
 
-function settleDraggedNote(drag) {
-  settlingNote = drag;
+function settleCalendarCard(drag, destination = drag.row) {
+  const { floating } = drag;
+  settlingDrag = { destination, floating };
   if (reducedMotion.matches) {
-    clearSettlingNote();
+    clearSettlingDrag();
     return;
   }
-  const target = drag.row.getBoundingClientRect();
-  drag.floating.animate([
-    { transform: drag.floating.style.transform, boxShadow: getComputedStyle(drag.floating).boxShadow },
-    { transform: noteDragTransform(target.left, target.top), boxShadow: "none" }
+  if (!floating.isConnected) calendarRange.append(floating);
+  const target = destination.getBoundingClientRect();
+  if (destination !== drag.row) destination.classList.add("drag-drop-pending");
+  floating.animate([
+    { transform: floating.style.transform, boxShadow: getComputedStyle(floating).boxShadow },
+    { transform: dragTransform(target.left, target.top), boxShadow: "none" }
   ], { duration: 150, easing: "cubic-bezier(.2,.75,.25,1)", fill: "forwards" }).addEventListener("finish", () => {
-    if (settlingNote === drag) clearSettlingNote();
+    if (settlingDrag?.floating === floating) clearSettlingDrag();
   }, { once: true });
 }
 
-function stopNoteDrag(commit = false) {
-  const drag = noteDrag;
+function finishScheduleDrag(drag, commit) {
+  drag.hint.remove();
+  drag.targetDay?.classList.remove("copy-target");
+  const date = drag.targetDay?.dataset.copyDate;
+  if (!commit || !date) {
+    settleCalendarCard(drag);
+    return;
+  }
+
+  const latest = storageAvailable ? loadEvents() : events;
+  const original = latest.find((event) => event.id === drag.row.dataset.eventId);
+  if (!original || original.date === date) {
+    settleCalendarCard(drag);
+    return;
+  }
+  const copy = { ...original, id: newId(), date };
+  events = [...latest, copy];
+  saveRecords(storageKey, events);
+  render();
+  const destination = calendarRange.querySelector('[data-event-id="' + copy.id + '"]');
+  settleCalendarCard(drag, destination);
+  const label = longDate(date).split(" · ")[0];
+  notify(storageAvailable ? "已复制到 " + label : "已复制到 " + label + "，请下载副本保留");
+}
+
+function stopCalendarDrag(commit = false) {
+  const drag = calendarDrag;
   if (!drag) return;
-  noteDrag = null;
+  calendarDrag = null;
   clearTimeout(drag.holdTimer);
   cancelAnimationFrame(drag.scrollFrame);
   if (!drag.active) return;
   const { row, list, originalNext } = drag;
-  ignoreNoteReleaseClick = true;
-  if (commit && drag.moved) positionDraggedNote(drag);
+  ignoreDragReleaseClick = true;
+  if (commit && drag.moved) positionCalendarDrag(drag);
+  if (drag.sourceDate) {
+    finishScheduleDrag(drag, commit);
+    return;
+  }
   const next = row.nextElementSibling;
   if (next !== originalNext) {
     const anchor = next || row.previousElementSibling;
@@ -1130,62 +1237,68 @@ function stopNoteDrag(commit = false) {
       moveNotePlaceholder(drag, originalNext);
     }
   }
-  settleDraggedNote(drag);
+  settleCalendarCard(drag);
 }
 
 const calendarRange = el("calendar-range");
 calendarRange.addEventListener("pointerdown", (event) => {
   if (event.pointerType !== "touch" && event.button === 0 && event.isPrimary) {
-    startNotePress(event.target, event.clientX, event.clientY, "pointer", event.pointerId);
+    startCalendarPress(event.target, event.clientX, event.clientY, "pointer", event.pointerId);
   }
 });
 window.addEventListener("pointermove", (event) => {
-  if (noteDrag?.input === "pointer" && noteDrag.id === event.pointerId) moveNotePress(event.clientX, event.clientY);
+  if (calendarDrag?.input === "pointer" && calendarDrag.id === event.pointerId) moveCalendarPress(event.clientX, event.clientY);
 });
 window.addEventListener("pointerup", (event) => {
-  if (noteDrag?.input === "pointer" && noteDrag.id === event.pointerId) stopNoteDrag(true);
+  if (calendarDrag?.input !== "pointer" || calendarDrag.id !== event.pointerId) return;
+  if (calendarDrag.active) moveCalendarPress(event.clientX, event.clientY);
+  stopCalendarDrag(true);
 });
 window.addEventListener("pointercancel", (event) => {
-  if (noteDrag?.input === "pointer" && noteDrag.id === event.pointerId) stopNoteDrag();
+  if (calendarDrag?.input === "pointer" && calendarDrag.id === event.pointerId) stopCalendarDrag();
 });
 
-// Let early touch moves scroll. Only a held note cancels the browser's touch gesture.
-function changedNoteTouch(event) {
-  if (noteDrag?.input === "touch") return [...event.changedTouches].find((touch) => touch.identifier === noteDrag.id);
+// Let early touch moves scroll. Only a lifted card cancels the browser's touch gesture.
+function changedDragTouch(event) {
+  if (calendarDrag?.input === "touch") return [...event.changedTouches].find((touch) => touch.identifier === calendarDrag.id);
 }
 
 calendarRange.addEventListener("touchstart", (event) => {
   if (event.touches.length !== 1) {
-    if (noteDrag?.input === "touch") stopNoteDrag();
+    if (calendarDrag?.input === "touch") stopCalendarDrag();
     return;
   }
   const touch = event.changedTouches[0];
-  startNotePress(event.target, touch.clientX, touch.clientY, "touch", touch.identifier);
+  startCalendarPress(event.target, touch.clientX, touch.clientY, "touch", touch.identifier);
 }, { passive: true });
 calendarRange.addEventListener("touchmove", (event) => {
-  const touch = changedNoteTouch(event);
+  const touch = changedDragTouch(event);
   if (!touch) return;
   if (!event.cancelable) {
-    stopNoteDrag();
+    stopCalendarDrag();
     return;
   }
-  if (noteDrag.active) event.preventDefault();
-  moveNotePress(touch.clientX, touch.clientY);
+  if (calendarDrag.active) event.preventDefault();
+  moveCalendarPress(touch.clientX, touch.clientY);
 }, { passive: false });
 calendarRange.addEventListener("touchend", (event) => {
-  if (!changedNoteTouch(event)) return;
-  if (noteDrag.active) event.preventDefault();
-  stopNoteDrag(true);
+  const touch = changedDragTouch(event);
+  if (!touch) return;
+  if (calendarDrag.active) {
+    event.preventDefault();
+    moveCalendarPress(touch.clientX, touch.clientY);
+  }
+  stopCalendarDrag(true);
 });
 calendarRange.addEventListener("touchcancel", (event) => {
-  if (changedNoteTouch(event)) stopNoteDrag();
+  if (changedDragTouch(event)) stopCalendarDrag();
 });
 calendarRange.addEventListener("contextmenu", (event) => {
-  if (noteDrag?.input === "touch") event.preventDefault();
+  if (calendarDrag?.input === "touch") event.preventDefault();
 });
-window.addEventListener("blur", () => stopNoteDrag());
+window.addEventListener("blur", () => stopCalendarDrag());
 window.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") stopNoteDrag();
+  if (event.key === "Escape") stopCalendarDrag();
 });
 
 for (const button of document.querySelectorAll("[data-close]")) {
@@ -1215,8 +1328,8 @@ function openEditor(target, entry) {
 }
 
 calendarRange.addEventListener("click", (event) => {
-  if (event.detail && ignoreNoteReleaseClick) {
-    ignoreNoteReleaseClick = false;
+  if (event.detail && ignoreDragReleaseClick) {
+    ignoreDragReleaseClick = false;
     return;
   }
   const button = event.target.closest("button");
