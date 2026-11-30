@@ -210,6 +210,7 @@ button.event-card:hover { border-color: var(--edge); }
 .empty { color: var(--muted); font-size: 13px; }
 
 .foot { padding: 16px 0 28px; color: var(--muted); font-size: 12px; display: flex; justify-content: space-between; gap: 12px; }
+.app-version { margin-inline-start: auto; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .status { display: flex; align-items: baseline; gap: 7px; }
 .status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #597659; flex: none; }
 .status.warning::before { background: #a9472e; }
@@ -395,7 +396,11 @@ dialog::backdrop { background: #182a24a8; }
   </section>
   <main class="wrap">
     <div class="calendar-range" id="calendar-range"></div>
-    <footer class="foot"><span class="status" id="storage-status" role="status">仅保存在此浏览器</span><span>分享副本会把当前日程写入 HTML 文件</span></footer>
+    <footer class="foot">
+      <span class="status" id="storage-status" role="status">仅保存在此浏览器</span>
+      <!-- 网页内容每次更新时，版本号末位加 1。发布时沿用已确认的离线版本号。 -->
+      <span class="app-version" id="app-version">v1.0.0</span>
+    </footer>
   </main>
 </div>
 
