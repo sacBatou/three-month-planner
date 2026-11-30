@@ -161,6 +161,11 @@ h1, h2, h3, p { margin: 0; }
 .month-note-add { display: grid; flex: none; place-items: center; width: 30px; min-height: 30px; padding: 0; color: var(--forest); }
 .month-note-add::before { content: ""; width: 12px; height: 12px; background: linear-gradient(currentColor, currentColor) center / 12px 2px no-repeat, linear-gradient(currentColor, currentColor) center / 2px 12px no-repeat; }
 .month-notes { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin-bottom: 10px; }
+.month-notes[data-note-month] { position: relative; }
+.month-notes[data-note-month] .month-note { cursor: grab; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.month-notes .month-note.drag-placeholder { background: var(--band); border-color: var(--line); cursor: grabbing; }
+.drag-placeholder .event-content { visibility: hidden; }
+#calendar-range > .month-note-floating { position: fixed; z-index: 5; top: 0; left: 0; pointer-events: none; box-shadow: 0 7px 20px #151d3040, 0 2px 5px #151d3026; will-change: transform; }
 .calendar-shell { border: 1px solid var(--line); border-radius: var(--surface-radius); overflow: hidden; background: var(--paper); box-shadow: 0 2px 4px #433b2010; }
 .weekdays, .week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
 .weekdays { background: var(--band); }
@@ -509,12 +514,20 @@ function normalizeEvents(records) {
 
 function normalizeNotes(records) {
   return records.filter((note) => note && monthsByKey.has(note.month) && typeof note.id === "string" && typeof note.content === "string")
-    .map(({ id, month, content, important }) => ({ id, month, content, important: important === true }));
+    .map(({ id, month, content, important, position }) => {
+      const note = { id, month, content, important: important === true };
+      if (Number.isSafeInteger(position) && position >= 0) note.position = position;
+      return note;
+    });
 }
 
-function notesForMonth(key) {
-  // The stored list is in creation order. A stable sort keeps that order within each priority.
-  return monthNotes.filter((note) => note.month === key).sort((a, b) => Number(b.important) - Number(a.important));
+function notesForMonth(key, source = monthNotes) {
+  const notes = source.filter((note) => note.month === key);
+  if (notes.some((note) => note.position !== undefined)) {
+    return notes.sort((a, b) => (a.position ?? Number.MAX_SAFE_INTEGER) - (b.position ?? Number.MAX_SAFE_INTEGER));
+  }
+  // The stored list is in creation order, so ties keep their original order.
+  return notes.sort((a, b) => Number(b.important) - Number(a.important));
 }
 
 const snapshot = JSON.parse(el("snapshot").textContent);
@@ -527,6 +540,9 @@ const printBannerArt = new Map();
 let storageAvailable = true;
 let events = loadEvents();
 let monthNotes = loadNotes();
+let noteDrag = null;
+let settlingNote = null;
+let ignoreNoteReleaseClick = false;
 let editorTarget;
 let editingId = null;
 let toastTimer;
@@ -904,6 +920,10 @@ function renderMonth(month, byDate, { printing = false, clock }) {
     list.setAttribute("role", "group");
     list.setAttribute("aria-label", monthLabel(month) + "的月备注");
     list.append(...notes.map((note) => monthNoteCard(note, !printing)));
+    if (!printing && notes.length > 1) {
+      list.dataset.noteMonth = key;
+      for (const card of list.children) card.title = "点击编辑，长按拖动排序";
+    }
     section.append(list);
   }
   section.append(shell);
@@ -911,6 +931,8 @@ function renderMonth(month, byDate, { printing = false, clock }) {
 }
 
 function render(clock = currentClock()) {
+  stopNoteDrag();
+  clearSettlingNote();
   renderedDate = clock.date;
   const byDate = groupEvents(events);
   el("schedule-count").textContent = events.length + " 项日程";
@@ -942,6 +964,215 @@ function focusCalendarItem(key, value, scroll = false) {
   target.focus({ preventScroll: true });
 }
 
+function saveNoteOrder(month, noteId, anchorId, after) {
+  const latest = storageAvailable ? loadNotes() : monthNotes;
+  const ordered = notesForMonth(month, latest);
+  const originalIndex = ordered.findIndex((note) => note.id === noteId);
+  if (originalIndex < 0) return false;
+
+  const [moved] = ordered.splice(originalIndex, 1);
+  const anchorIndex = ordered.findIndex((note) => note.id === anchorId);
+  if (anchorIndex < 0) return false;
+  const nextIndex = anchorIndex + (after ? 1 : 0);
+  if (nextIndex === originalIndex) return false;
+  ordered.splice(nextIndex, 0, moved);
+
+  const positions = new Map(ordered.map((note, index) => [note.id, index]));
+  monthNotes = latest.map((note) => note.month === month ? { ...note, position: positions.get(note.id) } : note);
+  saveRecords(notesKey, monthNotes);
+  if (!printPrepared) renderPrint("all");
+  notify(storageAvailable ? "月备注顺序已保存" : "顺序已调整，请下载副本保留");
+  return true;
+}
+
+function moveNotePlaceholder(drag, next) {
+  if (next === drag.row.nextElementSibling) return;
+  const siblings = [...drag.list.children].filter((card) => card !== drag.row);
+  const before = reducedMotion.matches ? [] : siblings.map((card) => card.getBoundingClientRect().top);
+  for (const animation of drag.shifts) animation.cancel();
+  drag.list.insertBefore(drag.row, next);
+  drag.shifts = before.length ? siblings.flatMap((card, index) => {
+    const offset = before[index] - card.getBoundingClientRect().top;
+    return Math.abs(offset) < .5 ? [] : card.animate([
+      { transform: "translateY(" + offset + "px)" }, { transform: "translateY(0)" }
+    ], { duration: 180, easing: "cubic-bezier(.2,.75,.25,1)" });
+  }) : [];
+}
+
+function noteDragTransform(left, top, angle = 0) {
+  return "translate3d(" + left + "px," + top + "px,0) rotate(" + angle + "deg)";
+}
+
+function positionDraggedNote(drag) {
+  const movingTop = drag.clientY - drag.grabY;
+  drag.floating.style.transform = noteDragTransform(drag.clientX - drag.grabX, movingTop, drag.angle);
+  const movingCenter = movingTop + drag.height / 2;
+  const listTop = drag.list.getBoundingClientRect().top;
+  const next = [...drag.list.children].find((card) => {
+    if (card === drag.row) return false;
+    return movingCenter < listTop + card.offsetTop + card.offsetHeight / 2;
+  }) || null;
+  moveNotePlaceholder(drag, next);
+}
+
+function scrollDraggedNote(drag) {
+  const top = document.querySelector(".topbar").getBoundingClientRect().bottom + 42;
+  const bottom = window.innerHeight - 42;
+  const { clientY } = drag;
+  const bounds = drag.list.getBoundingClientRect();
+  let delta = 0;
+  if (clientY < top && bounds.top < top) delta = -Math.min(16, (top - clientY) / 3);
+  if (clientY > bottom && bounds.bottom > bottom) delta = Math.min(16, (clientY - bottom) / 3);
+  if (delta) window.scrollBy(0, delta);
+  if (delta || drag.moved) {
+    positionDraggedNote(drag);
+    drag.moved = false;
+  }
+  drag.scrollFrame = requestAnimationFrame(() => scrollDraggedNote(drag));
+}
+
+function liftMonthNote(drag) {
+  const bounds = drag.row.getBoundingClientRect();
+  const floating = drag.row.cloneNode(true);
+  floating.classList.add("month-note-floating");
+  floating.removeAttribute("data-note-id");
+  floating.removeAttribute("title");
+  floating.setAttribute("aria-hidden", "true");
+  floating.tabIndex = -1;
+  floating.style.width = bounds.width + "px";
+  floating.style.height = bounds.height + "px";
+  drag.grabX = drag.clientX - bounds.left;
+  drag.grabY = drag.clientY - bounds.top;
+  drag.height = bounds.height;
+  drag.angle = reducedMotion.matches ? 0 : Math.min(2, 480 / bounds.width);
+  floating.style.transformOrigin = drag.grabX + "px " + drag.grabY + "px";
+  floating.style.transform = noteDragTransform(bounds.left, bounds.top, drag.angle);
+  drag.floating = floating;
+  drag.row.classList.add("drag-placeholder");
+  calendarRange.append(floating);
+  drag.active = true;
+  drag.scrollFrame = requestAnimationFrame(() => scrollDraggedNote(drag));
+}
+
+function startNotePress(target, clientX, clientY, input, id) {
+  ignoreNoteReleaseClick = false;
+  const row = target.closest("[data-note-id]");
+  const list = row?.parentElement;
+  if (!list?.dataset.noteMonth || noteDrag) return;
+  clearSettlingNote();
+  const drag = { row, list, input, id, clientX, clientY, originalNext: row.nextElementSibling, active: false, shifts: [] };
+  noteDrag = drag;
+  drag.holdTimer = setTimeout(() => liftMonthNote(drag), 360);
+}
+
+function moveNotePress(clientX, clientY) {
+  const drag = noteDrag;
+  if (!drag.active) {
+    if (Math.hypot(clientX - drag.clientX, clientY - drag.clientY) > 8) stopNoteDrag();
+    return;
+  }
+  drag.clientX = clientX;
+  drag.clientY = clientY;
+  drag.moved = true;
+}
+
+function clearSettlingNote() {
+  if (!settlingNote) return;
+  settlingNote.row.classList.remove("drag-placeholder");
+  settlingNote.floating.remove();
+  settlingNote = null;
+}
+
+function settleDraggedNote(drag) {
+  settlingNote = drag;
+  if (reducedMotion.matches) {
+    clearSettlingNote();
+    return;
+  }
+  const target = drag.row.getBoundingClientRect();
+  drag.floating.animate([
+    { transform: drag.floating.style.transform, boxShadow: getComputedStyle(drag.floating).boxShadow },
+    { transform: noteDragTransform(target.left, target.top), boxShadow: "none" }
+  ], { duration: 150, easing: "cubic-bezier(.2,.75,.25,1)", fill: "forwards" }).addEventListener("finish", () => {
+    if (settlingNote === drag) clearSettlingNote();
+  }, { once: true });
+}
+
+function stopNoteDrag(commit = false) {
+  const drag = noteDrag;
+  if (!drag) return;
+  noteDrag = null;
+  clearTimeout(drag.holdTimer);
+  cancelAnimationFrame(drag.scrollFrame);
+  if (!drag.active) return;
+  const { row, list, originalNext } = drag;
+  ignoreNoteReleaseClick = true;
+  if (commit && drag.moved) positionDraggedNote(drag);
+  const next = row.nextElementSibling;
+  if (next !== originalNext) {
+    const anchor = next || row.previousElementSibling;
+    if (!commit || !saveNoteOrder(list.dataset.noteMonth, row.dataset.noteId, anchor.dataset.noteId, !next)) {
+      moveNotePlaceholder(drag, originalNext);
+    }
+  }
+  settleDraggedNote(drag);
+}
+
+const calendarRange = el("calendar-range");
+calendarRange.addEventListener("pointerdown", (event) => {
+  if (event.pointerType !== "touch" && event.button === 0 && event.isPrimary) {
+    startNotePress(event.target, event.clientX, event.clientY, "pointer", event.pointerId);
+  }
+});
+window.addEventListener("pointermove", (event) => {
+  if (noteDrag?.input === "pointer" && noteDrag.id === event.pointerId) moveNotePress(event.clientX, event.clientY);
+});
+window.addEventListener("pointerup", (event) => {
+  if (noteDrag?.input === "pointer" && noteDrag.id === event.pointerId) stopNoteDrag(true);
+});
+window.addEventListener("pointercancel", (event) => {
+  if (noteDrag?.input === "pointer" && noteDrag.id === event.pointerId) stopNoteDrag();
+});
+
+// Let early touch moves scroll. Only a held note cancels the browser's touch gesture.
+function changedNoteTouch(event) {
+  if (noteDrag?.input === "touch") return [...event.changedTouches].find((touch) => touch.identifier === noteDrag.id);
+}
+
+calendarRange.addEventListener("touchstart", (event) => {
+  if (event.touches.length !== 1) {
+    if (noteDrag?.input === "touch") stopNoteDrag();
+    return;
+  }
+  const touch = event.changedTouches[0];
+  startNotePress(event.target, touch.clientX, touch.clientY, "touch", touch.identifier);
+}, { passive: true });
+calendarRange.addEventListener("touchmove", (event) => {
+  const touch = changedNoteTouch(event);
+  if (!touch) return;
+  if (!event.cancelable) {
+    stopNoteDrag();
+    return;
+  }
+  if (noteDrag.active) event.preventDefault();
+  moveNotePress(touch.clientX, touch.clientY);
+}, { passive: false });
+calendarRange.addEventListener("touchend", (event) => {
+  if (!changedNoteTouch(event)) return;
+  if (noteDrag.active) event.preventDefault();
+  stopNoteDrag(true);
+});
+calendarRange.addEventListener("touchcancel", (event) => {
+  if (changedNoteTouch(event)) stopNoteDrag();
+});
+calendarRange.addEventListener("contextmenu", (event) => {
+  if (noteDrag?.input === "touch") event.preventDefault();
+});
+window.addEventListener("blur", () => stopNoteDrag());
+window.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") stopNoteDrag();
+});
+
 for (const button of document.querySelectorAll("[data-close]")) {
   button.addEventListener("click", () => button.closest("dialog").close());
 }
@@ -968,7 +1199,11 @@ function openEditor(target, entry) {
   el("editor").showModal();
 }
 
-el("calendar-range").addEventListener("click", (event) => {
+calendarRange.addEventListener("click", (event) => {
+  if (event.detail && ignoreNoteReleaseClick) {
+    ignoreNoteReleaseClick = false;
+    return;
+  }
   const button = event.target.closest("button");
   if (!button) return;
   const { eventId, add, noteId, addNote } = button.dataset;
@@ -1022,6 +1257,7 @@ el("event-form").addEventListener("submit", (submitEvent) => {
   }
   updateEditorEntries((latest) => {
     const entryIndex = latest.findIndex((item) => item.id === entry.id);
+    if (isNote && latest[entryIndex]?.position !== undefined) entry.position = latest[entryIndex].position;
     const updated = [...latest];
     updated[entryIndex < 0 ? updated.length : entryIndex] = entry;
     return updated;
